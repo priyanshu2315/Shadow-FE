@@ -12,7 +12,7 @@ import { simulationSchema } from "../../validation/simulationSchema.js";
 
 const SELECTS = [
   { name: "admission", label: "Joining a meeting" },
-  { name: "loginState", label: "Bridge sign-in" },
+  { name: "loginState", label: "Bridge agent token" },
   { name: "linkState", label: "Meeting links" },
   { name: "summaryOutcome", label: "Creating a summary" },
 ];

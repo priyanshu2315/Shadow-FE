@@ -126,7 +126,8 @@ export function OptionsSection({ form, schedule, capabilities }) {
           name="summaryEnabled"
           as={SwitchField}
           label="Generate AI summary"
-          disabled={!capabilities.summary.available}
+          // Can still be switched off when it is no longer available.
+          disabled={!capabilities.summary.available && !schedule?.summaryEnabled}
           hint={
             capabilities.summary.reason ??
             "After each call, its permitted captions are turned into a short summary. Only you can see it. No audio is recorded."
@@ -138,7 +139,7 @@ export function OptionsSection({ form, schedule, capabilities }) {
           name="notifyOnFailure"
           as={SwitchField}
           label="Tell me when a call fails"
-          hint="Missing links and Bridge sign-in problems are always reported."
+          hint="Missing links and Bridge connection problems are always reported."
         />
       </div>
     </Card>

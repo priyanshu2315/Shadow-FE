@@ -47,9 +47,9 @@ const liveSlice = createSlice({
       .addMatcher(isAnyOf(...MUTATIONS.map((thunk) => thunk.fulfilled)), (state) => {
         state.version += 1;
       })
-      // 409: the record has moved on since it was loaded, so show its current state.
+      // The record has moved on since it was loaded, so show its current state.
       .addMatcher(isAnyOf(...MUTATIONS.map((thunk) => thunk.rejected)), (state, { payload }) => {
-        if (payload?.status === 409) state.version += 1;
+        if (payload?.status === 409 || payload?.code === "BRIDGE_NOT_CONNECTED") state.version += 1;
       }),
 });
 

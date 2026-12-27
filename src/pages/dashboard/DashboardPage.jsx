@@ -1,21 +1,27 @@
 import { CalendarClock, CalendarDays, CalendarPlus, Link2, PauseCircle } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/badges/Badge.jsx";
 import { Button } from "../../components/buttons/Button.jsx";
 import { Alert } from "../../components/feedback/Alert.jsx";
 import { ErrorState } from "../../components/feedback/ErrorState.jsx";
 import { PageSkeleton } from "../../components/feedback/Skeleton.jsx";
+import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { Card } from "../../components/layout/Card.jsx";
 import { KpiCard, KpiGrid } from "../../components/layout/KpiCard.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
 import { CALL_STATUS, CONNECTION_STATUS } from "../../constants/badges.js";
+import { attentionMessage } from "../../constants/bridge.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { fetchDashboard } from "../../redux/actions/dashboardActions.js";
 import { formatCallTime, formatDate, formatInstant } from "../../utils/format.js";
 import { CallActions } from "../calls/CallActions.jsx";
+
+// There is no live event when the background service stops, so ask again from time to time.
+const RELOAD_EVERY_MS = 60_000;
 
 // One line per call, with the next step beside it.
 const CallRow = ({ call, detail, children }) => (
@@ -38,16 +44,20 @@ const ListCard = ({ title, items, empty, action, children }) => (
 
 function ConnectionCard({ connection, timezone }) {
   const isConnected = connection.status === "CONNECTED";
+  const needsAttention = connection.status === "NEEDS_ATTENTION";
   return (
     <Card title="Bridge connection" action={<StatusBadge map={CONNECTION_STATUS} status={connection.status} />}>
       {connection.maskedIdentifier && <p className="mono">{connection.maskedIdentifier}</p>}
+      {needsAttention && connection.reasonLabel && <p className="font-medium">{connection.reasonLabel}</p>}
       <p className="text-ink-2">
         {isConnected
           ? `Last checked ${formatInstant(connection.lastVerifiedAt, timezone)}`
-          : (connection.reasonLabel ?? "Calls cannot be joined without Bridge.")}
+          : needsAttention
+            ? attentionMessage(connection.reason)
+            : "Connect your Bridge agent to let Shadow attend scheduled meetings on your behalf."}
       </p>
       <Button to={ROUTES.BRIDGE} size="sm" variant={isConnected ? "secondary" : "primary"} className="mt-4">
-        {isConnected ? "Manage" : connection.status === "NOT_CONNECTED" ? "Connect Bridge" : "Reconnect Bridge"}
+        {isConnected ? "Manage" : needsAttention ? "Reconnect Bridge" : "Connect Bridge"}
       </Button>
     </Card>
   );
@@ -170,10 +180,16 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { data, error } = useSelector((state) => state.dashboard);
   const reload = useFetch(fetchDashboard);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    const timer = setInterval(() => dispatch(fetchDashboard({ background: true })), RELOAD_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [dispatch]);
 
   return (
     <>
       <PageHead title="Dashboard" description={data ? formatDate(data.today) : undefined} />
+      <BridgeNotice className="mb-5" />
       {error ? (
         <Card>
           <ErrorState error={error} onRetry={reload} />

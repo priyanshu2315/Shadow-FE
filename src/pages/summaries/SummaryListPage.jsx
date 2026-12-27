@@ -46,6 +46,7 @@ export default function SummaryListPage() {
   const data = useSelector((state) => state.summaries);
   const open = useCallback((summary) => navigate(ROUTES.SUMMARY(summary.callId)), [navigate]);
   const { query, setSearch, setFilter } = table;
+  const summary = useSelector((state) => state.bridge.config.data?.capabilities.summary);
 
   return (
     <>
@@ -72,7 +73,11 @@ export default function SummaryListPage() {
           </>
         }
         empty={
-          <EmptyState title="No summaries yet">Switch on “Generate AI summary” in a schedule. The summary appears here after the call.</EmptyState>
+          summary?.available === false ? (
+            <EmptyState title="Summaries are not available">{summary.reason}</EmptyState>
+          ) : (
+            <EmptyState title="No summaries yet">Switch on “Generate AI summary” in a schedule. The summary appears here after the call.</EmptyState>
+          )
         }
       />
     </>

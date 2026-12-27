@@ -4,7 +4,8 @@ import { addItemCases, itemState } from "../sliceHelpers.js";
 
 const bridgeSlice = createSlice({
   name: "bridge",
-  initialState: { config: itemState, connection: itemState },
+  // `tokenSavedAt`: `lastVerifiedAt` of the connection that was saved with a token in this visit.
+  initialState: { config: itemState, connection: itemState, tokenSavedAt: null },
   reducers: {},
   extraReducers: (builder) => {
     addItemCases(builder, fetchBridgeConfig, (state) => state.config);
@@ -12,9 +13,11 @@ const bridgeSlice = createSlice({
     builder
       .addCase(saveConnection.fulfilled, (state, { payload }) => {
         Object.assign(state.connection, { data: payload, loaded: true, error: null });
+        state.tokenSavedAt = payload.lastVerifiedAt;
       })
       .addCase(disconnectBridge.fulfilled, (state, { payload }) => {
         Object.assign(state.connection, { data: payload.connection, loaded: true, error: null });
+        state.tokenSavedAt = null;
       });
   },
 });

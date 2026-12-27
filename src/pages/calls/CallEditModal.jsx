@@ -1,4 +1,5 @@
 import { useWatch } from "react-hook-form";
+import { useSelector } from "react-redux";
 import { Button } from "../../components/buttons/Button.jsx";
 import { Alert } from "../../components/feedback/Alert.jsx";
 import { FormError } from "../../components/forms/FormError.jsx";
@@ -16,6 +17,8 @@ import { toCallChanges } from "./callForm.js";
 
 // Changes one date only. All other dates stay as they are.
 export function CallEditModal({ call, onClose }) {
+  const config = useSelector((state) => state.bridge.config.data);
+  const summary = config?.capabilities.summary;
   const { control, formState, submit } = useAppForm({
     schema: callSchema,
     defaultValues: {
@@ -64,14 +67,21 @@ export function CallEditModal({ call, onClose }) {
           autoFocus={!call.hasLink}
           required={!call.hasLink}
           label="Bridge meeting link for this date"
-          placeholder="https://"
+          placeholder={config?.meetingLinkExamples[0] ?? "https://"}
           hint={call.hasLink ? `Current link: ${call.maskedLink}. Leave empty to keep it.` : "Used for this date only."}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField control={control} name="startTime" as={TimeField} label="Start time" />
           <FormField control={control} name="endTime" as={TimeField} label="End time" />
         </div>
-        <FormField control={control} name="summaryEnabled" as={SwitchField} label="Generate AI summary" />
+        <FormField
+          control={control}
+          name="summaryEnabled"
+          as={SwitchField}
+          label="Generate AI summary"
+          hint={summary?.reason}
+          disabled={!summary?.available && !call.summary.enabled}
+        />
         <FormError control={control} />
         <div className="flex flex-wrap justify-end gap-2">
           {call.overrides.link && (

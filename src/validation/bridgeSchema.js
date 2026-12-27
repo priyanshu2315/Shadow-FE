@@ -1,10 +1,10 @@
 import { object, string } from "yup";
 
+// The shape of a token is up to Bridge, so no format such as JWT is expected here.
 export const bridgeSchema = object({
-  identifier: string()
+  agentToken: string()
     .trim()
-    .required("Enter your employee ID or email.")
-    .min(3, "Use at least 3 characters.")
-    .max(254, "This is too long."),
-  password: string().required("Enter your Bridge password.").max(256, "This is too long."),
+    .required("Enter your Bridge agent token.")
+    .max(16_384, "This is too long for an agent token.")
+    .matches(/^\S+$/, "An agent token has no spaces. Copy it again from Bridge."),
 });

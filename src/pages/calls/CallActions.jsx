@@ -24,7 +24,7 @@ const CONFIRM = {
     confirmLabel: "Leave now",
     text: "The assistant leaves the meeting. It does not join this call again.",
     thunk: leaveCall,
-    message: "The assistant left the call",
+    message: "The assistant is leaving the call",
     danger: true,
   },
   DELETE: {

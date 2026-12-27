@@ -7,8 +7,10 @@ import { Alert } from "../../components/feedback/Alert.jsx";
 import { ErrorState } from "../../components/feedback/ErrorState.jsx";
 import { PageSkeleton } from "../../components/feedback/Skeleton.jsx";
 import { FormError } from "../../components/forms/FormError.jsx";
+import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { Card } from "../../components/layout/Card.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
+import { serviceProblem } from "../../constants/bridge.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useAppForm } from "../../hooks/useAppForm.js";
 import { useAuth } from "../../hooks/useAuth.js";
@@ -23,9 +25,9 @@ import { localDateOf } from "../../utils/time.js";
 import { createScheduleSchema } from "../../validation/scheduleSchema.js";
 import { CreatePreview } from "./PreviewPanel.jsx";
 import { MeetingSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
-import { emptySchedule, toCreateBody, toPreviewBody } from "./scheduleForm.js";
+import { emptySchedule, onlyAvailable, toCreateBody, toPreviewBody } from "./scheduleForm.js";
 
-function CreateForm({ initialValues, config, isConnected }) {
+function CreateForm({ initialValues, config, canCreate }) {
   const navigate = useNavigate();
   // One ID per opened form. Sending the form twice creates only one schedule.
   const [requestId] = useState(createId);
@@ -52,7 +54,7 @@ function CreateForm({ initialValues, config, isConnected }) {
         <CreatePreview preview={preview} isReady={previewBody !== null} />
         <FormError control={control} />
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" loading={formState.isSubmitting} disabled={!isConnected} className="flex-1">
+          <Button type="submit" variant="primary" loading={formState.isSubmitting} disabled={!canCreate} className="flex-1">
             Create Scheduler
           </Button>
           <Button to={ROUTES.SCHEDULES}>Cancel</Button>
@@ -75,7 +77,8 @@ export default function ScheduleCreatePage() {
   const isReady = Boolean(config.data && connection.data && (!duplicateId || (duplicate.data && !duplicate.loading)));
   const formKey = duplicateId ?? "new";
   if (isReady && initialValues?.key !== formKey) {
-    setInitialValues({ key: formKey, values: { ...emptySchedule(user), ...(duplicateId && duplicate.data) } });
+    const values = { ...emptySchedule(user), ...(duplicateId && duplicate.data) };
+    setInitialValues({ key: formKey, values: onlyAvailable(values, config.data.capabilities) });
   }
 
   const error = config.error ?? (connection.data ? null : connection.error) ?? (duplicateId ? duplicate.error : null);
@@ -90,7 +93,7 @@ export default function ScheduleCreatePage() {
       );
     }
     if (!isReady || initialValues?.key !== formKey) return <PageSkeleton />;
-    return <CreateForm key={formKey} initialValues={initialValues.values} config={config.data} isConnected={isConnected} />;
+    return <CreateForm key={formKey} initialValues={initialValues.values} config={config.data} canCreate={isConnected && !serviceProblem(config.data)} />;
   };
 
   return (
@@ -100,10 +103,11 @@ export default function ScheduleCreatePage() {
         description={
           duplicateId
             ? "The settings are copied. Choose a new date and paste the meeting link again."
-            : "One call or a repeating series. The cloud joins, even when your computer is off."
+            : "One call or a repeating series. Shadow joins at the start time. Its server must be running then."
         }
       />
       <div className="space-y-5">
+        <BridgeNotice />
         {connection.data && !isConnected && (
           <Alert
             kind="warning"

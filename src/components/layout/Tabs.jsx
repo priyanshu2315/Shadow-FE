@@ -28,7 +28,7 @@ export function Tabs({ tabs, value, onChange, label, children }) {
               tabIndex={isActive ? 0 : -1}
               onClick={() => onChange(tab.value)}
               onKeyDown={move}
-              className={`-mb-px border-b-2 px-4 py-2.5 font-medium whitespace-nowrap focus-visible:-outline-offset-2 ${isActive ? "border-blue text-blue" : "border-transparent text-ink-2 hover:text-ink"}`}
+              className={`border-b-2 px-4 py-2.5 font-medium whitespace-nowrap focus-visible:-outline-offset-2 ${isActive ? "border-blue text-blue" : "border-transparent text-ink-2 hover:text-ink"}`}
             >
               {tab.label}
             </button>

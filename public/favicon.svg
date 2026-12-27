@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0c1c39" />
-  <circle cx="19" cy="17" r="8" fill="#2257e0" />
-  <circle cx="13" cy="14" r="8" fill="#ffffff" />
+  <style>
+    @media (prefers-color-scheme: dark) { path { fill: white } }
+  </style>
+  <path d="M1 31 2 24 10 20 12 18 11 13Q3 10 10 8L11 4Q11.5 3 14 3L18 1Q21 1 22 4L23 8Q31 10 21 13L20 18 23 20 30 24 31 31Z"/>
 </svg>

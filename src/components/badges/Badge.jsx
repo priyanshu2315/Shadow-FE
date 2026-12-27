@@ -19,7 +19,13 @@ export function Badge({ variant = "gray", children }) {
 }
 
 // `map` is one of the status maps in constants/badges.js.
-export function StatusBadge({ map, status }) {
+// `dot` adds an indicator in the colour of the status.
+export function StatusBadge({ map, status, dot = false }) {
   const { label, variant } = map[status] ?? { label: status, variant: "gray" };
-  return <Badge variant={variant}>{label}</Badge>;
+  return (
+    <Badge variant={variant}>
+      {dot && <span className="mr-1.5 size-2 rounded-full bg-current" aria-hidden />}
+      {label}
+    </Badge>
+  );
 }

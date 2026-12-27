@@ -10,6 +10,7 @@ const FIELD_OF_CODE = {
   WEEKDAYS_REQUIRED: "weekdays",
   UNTIL_BEFORE_START: "untilDate",
   WRONG_PASSWORD: "currentPassword",
+  BRIDGE_INVALID_CREDENTIALS: "agentToken",
 };
 
 // Puts the message next to its field, or above the button (FormError) when no field fits.

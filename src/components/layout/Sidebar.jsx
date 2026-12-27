@@ -52,7 +52,7 @@ export function Navigation({ onNavigate }) {
 export function Sidebar({ logo }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-[var(--sidebar-w)] flex-col bg-navy lg:flex">
-      <Link to={ROUTES.DASHBOARD} className="flex h-[var(--topbar-h)] shrink-0 items-center px-6 focus-visible:-outline-offset-4 focus-visible:outline-white">
+      <Link to={ROUTES.DASHBOARD} className="flex shrink-0 justify-center px-6 pt-4 pb-1 focus-visible:-outline-offset-4 focus-visible:outline-white">
         {logo}
       </Link>
       <div className="flex min-h-0 flex-1 flex-col pt-3">

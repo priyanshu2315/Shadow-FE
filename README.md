@@ -6,7 +6,16 @@ Schedule Bridge meetings that a cloud assistant attends. Every call has its own 
 - How the code is organised: [docs/FRONTEND_ARCHITECTURE.md](docs/FRONTEND_ARCHITECTURE.md)
 - The API it uses: [docs/FRONTEND_API.md](docs/FRONTEND_API.md)
 
-**Simulation only.** The backend has no live Bridge or AI connection yet, so all calls and summaries are invented. The app says so on every page.
+**Two modes.** The backend decides with `BRIDGE_MODE`, and the app follows `GET /bridge/config`:
+
+- **Simulation:** all calls and summaries are invented. The app says so on every page and offers the simulation tools.
+- **Live:** real meetings are joined with the agent token of the user. The simulation tools and everything about the demo are hidden.
+
+| Answer of `/bridge/config` | What the app does |
+|---|---|
+| `browserConfigured: false` (live only) | “Bridge setup pending”: tokens and new schedules are locked |
+| `executionEnabled: false` | “Scheduling is switched off”: new schedules are locked |
+| `capabilities.….available: false` | Locks the switch and shows `reason` |
 
 ## Setup
 
@@ -34,10 +43,10 @@ The backend must know the address of this app: `CORS_ORIGINS` (requests) and `FR
 
 Hosting: serve `dist/` as static files and answer every unknown path with `index.html`.
 
-## First try
+## First try (simulation)
 
-1. Create an account and connect Bridge with any employee ID and the password `bridge-demo`.
-2. Create a schedule. Example links start with `https://meet.example.test/m/`.
+1. Create an account and connect Bridge: choose **Use Demo Token**, then **Save Connection**.
+2. Create a schedule. The link field shows an example of an accepted link. It depends on `BRIDGE_MEETING_LINKS` of the backend.
 3. Open **Simulation tools** and move the demo clock past the call. The result and the summary appear by themselves.
 
 **Load demo data** on the same page fills the account with examples. It deletes everything in the account first.
@@ -49,6 +58,7 @@ Hosting: serve `dist/` as static files and answer every unknown path with `index
 - **Lists** keep their state (page, sorting, search, filters) only in the address. `useTableQuery` reads and writes it; `ResourceList` does the rest.
 - **Live updates:** a Socket.IO event or a successful change raises `state.live.version`. `useFetch` then reloads quietly whatever is visible.
 - **Errors** are turned into `{ status, code, message }` and shown in `axiosClient.js`. Requests sent with `silent` show the message on the screen instead.
+- **Bridge agent token:** it exists only in the form of the Bridge page. Thunks receive a function that reads it, because their arguments are visible in Redux DevTools. Never put the token itself into an action, the store, an address or a log.
 - **Time:** meetings use the demo clock of the user. Take the current time from `useNow()`, never from `new Date()`.
 - **Actions** are shown according to `allowedActions` of each record.
 
@@ -61,4 +71,4 @@ Hosting: serve `dist/` as static files and answer every unknown path with `index
 
 ## Not available yet
 
-Live Bridge, microphone and camera, name alerts and mobile notifications. The app shows them as unavailable, with the reason from the API.
+Microphone and camera, summaries of real meetings, name alerts and mobile notifications. The app shows them as unavailable, with the reason from the API.

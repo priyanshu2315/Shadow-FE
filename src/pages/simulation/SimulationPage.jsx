@@ -13,6 +13,7 @@ import { CALL_STATUS } from "../../constants/badges.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { useModal } from "../../hooks/useModal.js";
+import { fetchBridgeConfig } from "../../redux/actions/bridgeActions.js";
 import { fetchDashboard } from "../../redux/actions/dashboardActions.js";
 import { fetchSimulation, resetSimulation, sendCallEvent } from "../../redux/actions/simulationActions.js";
 import { BehaviourCard } from "./BehaviourCard.jsx";
@@ -97,8 +98,7 @@ function ResetCard({ isBusy }) {
   );
 }
 
-export default function SimulationPage() {
-  const config = useSelector((state) => state.bridge.config);
+function SimulationTools() {
   const { data, error } = useSelector((state) => state.simulation);
   const activeCalls = useSelector((state) => state.dashboard.data?.activeCalls ?? null) ?? [];
   const reload = useFetch(fetchSimulation);
@@ -106,47 +106,61 @@ export default function SimulationPage() {
   useFetch(fetchDashboard);
   const isBusy = data?.job.status === "RUNNING";
 
-  const renderBody = () => {
-    if (config.data && !config.data.isSimulation) {
-      return (
-        <Card>
-          <EmptyState title="Not available">These tools exist only in the simulation.</EmptyState>
-        </Card>
-      );
-    }
-    if (error) {
-      return (
-        <Card>
-          <ErrorState error={error} onRetry={reload} />
-        </Card>
-      );
-    }
-    if (!data) return <PageSkeleton />;
+  if (error) {
     return (
-      <div className="space-y-5">
-        {isBusy && <Alert kind="info">The simulation is playing the calls. The tools are available again in a moment.</Alert>}
-        {data.job.status === "FAILED" && (
-          <Alert kind="error" title="The last step did not finish">
-            Check that the backend worker is running, then try again.
-          </Alert>
-        )}
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <div className="space-y-5">
-            <ClockCard isBusy={isBusy} />
-            <ActiveCallsCard calls={activeCalls} isBusy={isBusy} />
-            <ResetCard isBusy={isBusy} />
-          </div>
-          {/* A reset on the server changes these values, so the form starts again. */}
-          <BehaviourCard key={JSON.stringify(data.settings)} settings={data.settings} />
-        </div>
-      </div>
+      <Card>
+        <ErrorState error={error} onRetry={reload} />
+      </Card>
     );
-  };
+  }
+  if (!data) return <PageSkeleton />;
+  return (
+    <div className="space-y-5">
+      {isBusy && <Alert kind="info">The simulation is playing the calls. The tools are available again in a moment.</Alert>}
+      {data.job.status === "FAILED" && (
+        <Alert kind="error" title="The last step did not finish">
+          Check that the backend worker is running, then try again.
+        </Alert>
+      )}
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
+          <ClockCard isBusy={isBusy} />
+          <ActiveCallsCard calls={activeCalls} isBusy={isBusy} />
+          <ResetCard isBusy={isBusy} />
+        </div>
+        {/* A reset on the server changes these values, so the form starts again. */}
+        <BehaviourCard key={JSON.stringify(data.settings)} settings={data.settings} />
+      </div>
+    </div>
+  );
+}
 
+// In live mode the endpoints of these tools do not exist, so nothing is loaded before the mode is known.
+export default function SimulationPage() {
+  const { data: config, error } = useSelector((state) => state.bridge.config);
+  const reload = useFetch(fetchBridgeConfig);
+
+  if (config && !config.isSimulation) {
+    return (
+      <Card>
+        <EmptyState title="Page not available" action={<Button to={ROUTES.DASHBOARD}>Dashboard</Button>}>
+          This page does not exist for real meetings.
+        </EmptyState>
+      </Card>
+    );
+  }
   return (
     <>
       <PageHead title="Simulation tools" description="Try everything without a real meeting. Nothing here contacts Bridge or an AI service." />
-      {renderBody()}
+      {config ? (
+        <SimulationTools />
+      ) : error ? (
+        <Card>
+          <ErrorState error={error} onRetry={reload} />
+        </Card>
+      ) : (
+        <PageSkeleton />
+      )}
     </>
   );
 }

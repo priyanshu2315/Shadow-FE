@@ -10,7 +10,7 @@ import {
 } from "../src/pages/schedules/scheduleForm.js";
 import { createScheduleSchema, editScheduleSchema } from "../src/validation/scheduleSchema.js";
 
-const LINK = "https://meet.example.test/m/daily-standup";
+const LINK = "https://bridge-beta.vayuz.com/room?roomId=abcdabcd";
 const user = { timezone: "Asia/Kolkata", notifyOnCompletion: true, notifyOnFailure: false };
 const oneTime = {
   ...emptySchedule(user),
@@ -75,7 +75,7 @@ describe("create a schedule", () => {
     ]);
     expect(await errorsOf(createScheduleSchema, { ...series, weekdays: [], endTime: "09:00" })).toEqual(["endTime", "weekdays"]);
     expect(await errorsOf(createScheduleSchema, { ...series, repeatEnds: "ON_DATE", untilDate: "2027-01-01" })).toEqual(["untilDate"]);
-    for (const meetingUrl of ["http://meet.example.test/m/a", "javascript:alert(1)", "https://user:pass@meet.example.test/m/a", "meeting"]) {
+    for (const meetingUrl of ["http://bridge-beta.vayuz.com/room?roomId=a", "javascript:alert(1)", "https://user:pass@bridge-beta.vayuz.com/room?roomId=a", "meeting"]) {
       expect(await errorsOf(createScheduleSchema, { ...oneTime, meetingUrl })).toEqual(["meetingUrl"]);
     }
   });

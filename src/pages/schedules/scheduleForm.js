@@ -21,6 +21,14 @@ export const emptySchedule = (user) => ({
   notifyOnFailure: user.notifyOnFailure,
 });
 
+// Switches off what the server cannot do. A copied schedule may still ask for it, and the field is locked.
+export const onlyAvailable = (values, { microphone, camera, summary }) => ({
+  ...values,
+  microphone: values.microphone && microphone.available,
+  camera: values.camera && camera.available,
+  summaryEnabled: values.summaryEnabled && summary.available,
+});
+
 // Used for editing. The API never returns the full link, so that field stays empty.
 export const toFormValues = (schedule) => ({
   meetingName: schedule.meetingName,

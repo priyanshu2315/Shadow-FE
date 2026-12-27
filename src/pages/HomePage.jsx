@@ -10,5 +10,7 @@ const NO_ARGUMENTS = {};
 export default function HomePage() {
   const { data, loading } = useLocalFetch(fetchConnection, NO_ARGUMENTS);
   if (loading) return <FullPageLoader />;
-  return <Navigate to={data?.status === "NOT_CONNECTED" ? ROUTES.BRIDGE : ROUTES.DASHBOARD} replace />;
+  // Tells the Bridge page to go on to the dashboard after connecting.
+  if (data?.status === "NOT_CONNECTED") return <Navigate to={ROUTES.BRIDGE} replace state={{ isOnboarding: true }} />;
+  return <Navigate to={ROUTES.DASHBOARD} replace />;
 }

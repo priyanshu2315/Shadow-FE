@@ -7,6 +7,7 @@ import { Button } from "../../components/buttons/Button.jsx";
 import { EmptyState } from "../../components/feedback/EmptyState.jsx";
 import { FilterSelect } from "../../components/inputs/FilterSelect.jsx";
 import { SearchInput } from "../../components/inputs/SearchInput.jsx";
+import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
 import { ResourceList } from "../../components/tables/ResourceList.jsx";
 import { SCHEDULE_STATUS } from "../../constants/badges.js";
@@ -82,6 +83,7 @@ export default function ScheduleListPage() {
   return (
     <>
       <PageHead title="My Schedulers" description="Each schedule plans one call or a series of calls." actions={createButton} />
+      <BridgeNotice className="mb-5" />
       <ResourceList
         caption="Schedules"
         table={table}

@@ -8,6 +8,7 @@ import { Alert } from "../../components/feedback/Alert.jsx";
 import { EmptyState } from "../../components/feedback/EmptyState.jsx";
 import { ErrorState } from "../../components/feedback/ErrorState.jsx";
 import { PageSkeleton } from "../../components/feedback/Skeleton.jsx";
+import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { Card } from "../../components/layout/Card.jsx";
 import { DetailList } from "../../components/layout/DetailList.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
@@ -202,6 +203,7 @@ function ScheduleDetail({ id }) {
         actions={<ScheduleActions schedule={schedule} />}
       />
       <div className="mb-5 space-y-3">
+        <BridgeNotice />
         {state?.isNew && schedule.status === "SCHEDULED" && (
           <Alert
             kind="success"
@@ -213,7 +215,7 @@ function ScheduleDetail({ id }) {
             }
           >
             {nextCall && `Next call: ${formatDate(nextCall.localDate)}, ${formatCallTime(nextCall)}. `}
-            You can close this page. The cloud does the rest.
+            You can close this page. The Shadow server must be running at the start time.
           </Alert>
         )}
         {schedule.activeCallId && (

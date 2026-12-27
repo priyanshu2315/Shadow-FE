@@ -1,3 +1,4 @@
+import { Button } from "../../components/buttons/Button.jsx";
 import { Alert } from "../../components/feedback/Alert.jsx";
 import { Skeleton } from "../../components/feedback/Skeleton.jsx";
 import { ConfirmModal } from "../../components/modals/ConfirmModal.jsx";
@@ -9,12 +10,23 @@ const NO_ARGUMENTS = {};
 
 // Asks for confirmation and shows which schedules and calls are affected.
 export function ImpactModal({ children, ...props }) {
-  const { data, error, loading } = useLocalFetch(fetchImpact, NO_ARGUMENTS);
+  const { data, error, loading, reload } = useLocalFetch(fetchImpact, NO_ARGUMENTS);
   return (
     <ConfirmModal {...props} disabled={!data}>
       {children}
       {loading && <Skeleton className="h-5 w-3/4" />}
-      {error && <Alert kind="error">{error.message}</Alert>}
+      {error && !loading && (
+        <Alert
+          kind="error"
+          action={
+            <Button size="sm" onClick={reload}>
+              Try again
+            </Button>
+          }
+        >
+          {error.message}
+        </Alert>
+      )}
       {data && (
         <p>
           Affected: <strong className="text-ink">{plural(data.affectedSchedules, "active schedule")}</strong> with{" "}
