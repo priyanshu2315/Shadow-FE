@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "oxc", "jsx-a11y"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "no-unused-vars": "error",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-autofocus": "off",
+    "no-restricted-imports": [
+      "error",
+      { "paths": [{ "name": "axios", "message": "Axios is used only in src/redux/axiosClient.js. Call a service instead." }] }
+    ]
+  },
+  "overrides": [
+    { "files": ["src/redux/axiosClient.js"], "rules": { "no-restricted-imports": "off" } }
+  ]
+}

@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { toCallChanges } from "../src/pages/calls/callForm.js";
+import {
+  emptySchedule,
+  toChangePreviewBody,
+  toChanges,
+  toCreateBody,
+  toFormValues,
+  toPreviewBody,
+} from "../src/pages/schedules/scheduleForm.js";
+import { createScheduleSchema, editScheduleSchema } from "../src/validation/scheduleSchema.js";
+
+const LINK = "https://meet.example.test/m/daily-standup";
+const user = { timezone: "Asia/Kolkata", notifyOnCompletion: true, notifyOnFailure: false };
+const oneTime = {
+  ...emptySchedule(user),
+  meetingName: " Daily standup ",
+  meetingUrl: LINK,
+  startDate: "2027-01-04",
+  startTime: "10:00",
+  endTime: "10:30",
+};
+const series = { ...oneTime, type: "RECURRING", weekdays: [1, 2, 3, 4, 5] };
+const saved = {
+  ...toFormValues({ ...series, untilDate: null, summaryEnabled: false }),
+  meetingName: "Daily standup",
+  untilDate: null,
+};
+const errorsOf = (schema, values) =>
+  schema.validate(values, { abortEarly: false }).then(
+    () => [],
+    (error) => [...new Set(error.inner.map((item) => item.path))].sort(),
+  );
+
+describe("create a schedule", () => {
+  it("sends no series fields for a one-time call", () => {
+    expect(toCreateBody(oneTime, "id-1")).toEqual({
+      requestId: "id-1",
+      meetingName: "Daily standup",
+      meetingUrl: LINK,
+      type: "ONE_TIME",
+      startDate: "2027-01-04",
+      startTime: "10:00",
+      endTime: "10:30",
+      timezone: "Asia/Kolkata",
+      microphone: false,
+      camera: false,
+      summaryEnabled: false,
+      notifyOnCompletion: true,
+      notifyOnFailure: false,
+    });
+  });
+
+  it("sends the last date only when one is chosen", () => {
+    expect(toCreateBody({ ...series, untilDate: "2027-02-01" }, "id")).toMatchObject({ untilDate: null, linkMode: "SAME_LINK" });
+    expect(toCreateBody({ ...series, repeatEnds: "ON_DATE", untilDate: "2027-02-01" }, "id").untilDate).toBe("2027-02-01");
+  });
+
+  it("previews as soon as the dates are known", () => {
+    expect(toPreviewBody({ ...oneTime, endTime: "" })).toBeNull();
+    expect(toPreviewBody({ ...series, weekdays: [] })).toBeNull();
+    expect(toPreviewBody({ ...series, repeatEnds: "ON_DATE", untilDate: "" })).toBeNull();
+    expect(toPreviewBody({ ...oneTime, meetingUrl: "https:/" })).not.toHaveProperty("meetingUrl");
+    expect(toPreviewBody(oneTime).meetingUrl).toBe(LINK);
+  });
+
+  it("finds missing and wrong input", async () => {
+    expect(await errorsOf(createScheduleSchema, oneTime)).toEqual([]);
+    expect(await errorsOf(createScheduleSchema, emptySchedule(user))).toEqual([
+      "endTime",
+      "meetingName",
+      "meetingUrl",
+      "startDate",
+      "startTime",
+    ]);
+    expect(await errorsOf(createScheduleSchema, { ...series, weekdays: [], endTime: "09:00" })).toEqual(["endTime", "weekdays"]);
+    expect(await errorsOf(createScheduleSchema, { ...series, repeatEnds: "ON_DATE", untilDate: "2027-01-01" })).toEqual(["untilDate"]);
+    for (const meetingUrl of ["http://meet.example.test/m/a", "javascript:alert(1)", "https://user:pass@meet.example.test/m/a", "meeting"]) {
+      expect(await errorsOf(createScheduleSchema, { ...oneTime, meetingUrl })).toEqual(["meetingUrl"]);
+    }
+  });
+});
+
+describe("edit a schedule", () => {
+  const values = toFormValues(saved);
+
+  it("sends only what changed", () => {
+    expect(toChanges(saved, values)).toEqual({});
+    expect(toChanges(saved, { ...values, startTime: "11:00", endTime: "11:30" })).toEqual({ startTime: "11:00", endTime: "11:30" });
+    expect(toChanges(saved, { ...values, weekdays: [1, 3] })).toEqual({ weekdays: [1, 3] });
+    expect(toChanges({ ...saved, untilDate: "2027-02-01" }, values)).toEqual({ untilDate: null });
+  });
+
+  it("never sends the locked start date of a series", () => {
+    expect(toChanges(saved, { ...values, startDate: "2027-05-05" })).toEqual({});
+  });
+
+  it("previews nothing without a change", () => {
+    const options = { fromCallId: "call-1", overridePolicy: "KEEP" };
+    expect(toChangePreviewBody(saved, values, options)).toBeNull();
+    expect(toChangePreviewBody(saved, { ...values, summaryEnabled: true }, options)).toEqual({
+      summaryEnabled: true,
+      fromCallId: "call-1",
+      overridePolicy: "KEEP",
+    });
+  });
+
+  it("needs a link only when a series changes to one link for all calls", async () => {
+    const perCall = { ...saved, linkMode: "NEW_LINK_EACH_CALL" };
+    const perCallValues = toFormValues(perCall);
+    expect(await errorsOf(editScheduleSchema(saved), values)).toEqual([]);
+    expect(await errorsOf(editScheduleSchema(perCall), perCallValues)).toEqual([]);
+    expect(await errorsOf(editScheduleSchema(perCall), { ...perCallValues, linkMode: "SAME_LINK" })).toEqual(["meetingUrl"]);
+    // The API refuses a common link while every call has its own.
+    expect(toChanges(perCall, { ...perCallValues, meetingUrl: LINK })).toEqual({});
+  });
+
+  it("changes one call only where it differs", () => {
+    const call = { startTime: "10:00", endTime: "10:30", summary: { enabled: true } };
+    const same = { meetingUrl: " ", startTime: "10:00", endTime: "10:30", summaryEnabled: true };
+    expect(toCallChanges(call, same)).toEqual({});
+    expect(toCallChanges(call, { ...same, meetingUrl: LINK, summaryEnabled: false })).toEqual({ meetingUrl: LINK, summaryEnabled: false });
+  });
+});
