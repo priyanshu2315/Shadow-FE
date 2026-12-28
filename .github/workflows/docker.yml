@@ -9,6 +9,9 @@ env:
   IMAGE_NAME: shadow-fe
   # Change this before every push, or the new image replaces the old one with the same tag.
   IMAGE_TAG: "01"
+  # Address of the Shadow API, including /api. It is built into the image and visible in the browser.
+  # localhost works only on the computer that runs the backend: put the live address here to deploy.
+  VITE_API_URL: http://localhost:4000/api
 
 jobs:
   build-and-push:
@@ -18,12 +21,11 @@ jobs:
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
-          VITE_API_URL: ${{ secrets.VITE_API_URL || vars.VITE_API_URL }}
         run: |
           missing=0
-          for name in DOCKER_USERNAME DOCKER_PASSWORD VITE_API_URL; do
+          for name in DOCKER_USERNAME DOCKER_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::$name is not set. Add it in Settings > Secrets and variables > Actions (VITE_API_URL may be a secret or a variable)."
+              echo "::error::Secret $name is not set. Add it in Settings > Secrets and variables > Actions > Secrets."
               missing=1
             fi
           done
@@ -47,7 +49,7 @@ jobs:
           context: .
           push: true
           build-args: |
-            VITE_API_URL=${{ secrets.VITE_API_URL || vars.VITE_API_URL }}
+            VITE_API_URL=${{ env.VITE_API_URL }}
           tags: ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
