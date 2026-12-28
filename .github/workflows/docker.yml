@@ -14,6 +14,21 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     steps:
+      - name: Check secrets
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        run: |
+          missing=0
+          for name in DOCKER_USERNAME DOCKER_PASSWORD VITE_API_URL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set. Add it in Settings > Secrets and variables > Actions > Secrets."
+              missing=1
+            fi
+          done
+          exit $missing
+
       - name: Check out code
         uses: actions/checkout@v4
 
