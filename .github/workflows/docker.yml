@@ -10,8 +10,7 @@ env:
   # Change this before every push, or the new image replaces the old one with the same tag.
   IMAGE_TAG: "01"
   # Address of the Shadow API, including /api. It is built into the image and visible in the browser.
-  # localhost works only on the computer that runs the backend: put the live address here to deploy.
-  VITE_API_URL: http://localhost:4000/api
+  VITE_API_URL: http://13.234.139.57/api
 
 jobs:
   build-and-push:
