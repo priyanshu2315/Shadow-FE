@@ -1,4 +1,5 @@
 import { string } from "yup";
+import { isClockTime, isLocalDate } from "../utils/time.js";
 
 export const emailField = string()
   .trim()
@@ -25,13 +26,35 @@ export const meetingUrlField = string()
   .max(2048, "This link is too long.")
   .test("https-link", "Paste the complete meeting link. It starts with https://.", (value) => !value || isHttpsLink(value));
 
-export const clockField = (message) => string().required(message);
+// The pickers keep text that is not a date or time as it was typed, so it is refused here.
+export const dateField = (message) =>
+  string()
+    .required(message)
+    .test("date", "Enter a valid date, for example 25/01/2027.", (value) => !value || isLocalDate(value));
+
+export const clockField = (message) =>
+  string()
+    .required(message)
+    .test("clock", "Enter a valid time, for example 10:30 AM.", (value) => !value || isClockTime(value));
 
 // "09:45" < "10:30" also works as a comparison of texts.
-export const endTimeField = string()
-  .required("Choose an end time.")
-  .when("startTime", ([startTime], field) =>
-    field.test("after-start", "The end time must be later than the start time on the same day.", (value) =>
-      !startTime || !value || value > startTime,
-    ),
-  );
+export const endTimeField = clockField("Choose an end time.").when("startTime", ([startTime], field) =>
+  field.test(
+    "after-start",
+    "The end time must be later than the start time on the same day.",
+    (value) => !isClockTime(startTime) || !isClockTime(value) || value > startTime,
+  ),
+);
+
+// The first problem of every field, in the order of the form: [{ path, message }].
+export function problemsOf(schema, values, context) {
+  try {
+    schema.validateSync(values, { abortEarly: false, context });
+    return [];
+  } catch (error) {
+    if (error.name !== "ValidationError") throw error;
+    const problems = new Map();
+    for (const { path, message } of error.inner) if (!problems.has(path)) problems.set(path, { path, message });
+    return [...problems.values()];
+  }
+}

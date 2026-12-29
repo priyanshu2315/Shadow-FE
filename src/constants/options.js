@@ -12,6 +12,16 @@ export const SCHEDULE_TYPES = [
   { value: "RECURRING", label: "Recurring" },
 ];
 
+export const CUSTOM_DURATION = "CUSTOM";
+
+// Length of a call. All but "Custom" set the end time.
+export const DURATIONS = [
+  { value: 15, label: "15 min" },
+  { value: 30, label: "30 min" },
+  { value: 45, label: "45 min" },
+  { value: CUSTOM_DURATION, label: "Custom" },
+];
+
 export const LINK_MODES = [
   {
     value: "SAME_LINK",

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { FormField } from "../../components/forms/FormField.jsx";
 import { DatePickerField } from "../../components/inputs/DatePickerField.jsx";
@@ -6,16 +6,16 @@ import { RadioField } from "../../components/inputs/RadioField.jsx";
 import { SelectField } from "../../components/inputs/SelectField.jsx";
 import { SwitchField } from "../../components/inputs/SwitchField.jsx";
 import { TextField } from "../../components/inputs/TextField.jsx";
-import { TimeField } from "../../components/inputs/TimeField.jsx";
+import { TimePickerField } from "../../components/inputs/TimePickerField.jsx";
 import { WeekdayField } from "../../components/inputs/WeekdayField.jsx";
 import { Card } from "../../components/layout/Card.jsx";
-import { LINK_MODES, REPEAT_ENDS, SCHEDULE_TYPES, timezoneOptions } from "../../constants/options.js";
-import { addMinutes } from "../../utils/time.js";
+import { CUSTOM_DURATION, LINK_MODES, REPEAT_ENDS, SCHEDULE_TYPES, timezoneOptions } from "../../constants/options.js";
+import { addMinutes, isClockTime } from "../../utils/time.js";
+import { EndTimeField } from "./EndTimeField.jsx";
+import { durationOf } from "./scheduleForm.js";
 
 // The sections of the schedule form. Create and edit use the same ones; `schedule` is set only
 // while editing.
-
-const SUGGESTED_MINUTES = 30;
 
 export function MeetingSection({ form, schedule, linkExample }) {
   const { control } = form;
@@ -49,23 +49,36 @@ export function MeetingSection({ form, schedule, linkExample }) {
 }
 
 export function TimeSection({ form, schedule, today }) {
-  const { control, getValues, setValue } = form;
+  const { control, getValues, setValue, trigger } = form;
   const type = useWatch({ control, name: "type" });
   const repeatEnds = useWatch({ control, name: "repeatEnds" });
   const startDate = useWatch({ control, name: "startDate" });
+  const startTime = useWatch({ control, name: "startTime" });
+  const [duration, setDuration] = useState(() => durationOf(getValues()));
   const isRecurring = type === "RECURRING";
   const savedTimezone = getValues("timezone");
   const timezones = useMemo(() => timezoneOptions(savedTimezone), [savedTimezone]);
 
-  const suggestEnd = (startTime) => {
-    if (!startTime || getValues("endTime")) return;
-    setValue("endTime", addMinutes(startTime, SUGGESTED_MINUTES) ?? "", { shouldDirty: true });
+  // Checks fields again that depend on the one that has just changed. Empty ones get no error yet.
+  const recheck = (...names) => {
+    const filled = names.filter((name) => getValues(name));
+    if (filled.length > 0) trigger(filled);
+  };
+  // "Custom" keeps the end time. The other lengths move it together with the start time.
+  const updateEnd = (start, length) => {
+    if (length === CUSTOM_DURATION) return recheck("endTime");
+    const end = isClockTime(start) ? addMinutes(start, length) : null;
+    setValue("endTime", end ?? "", { shouldDirty: true, shouldValidate: Boolean(end) });
+  };
+  const changeDuration = (length) => {
+    setDuration(length);
+    updateEnd(getValues("startTime"), length);
   };
 
   return (
     <Card title="Date and time">
       <div className="space-y-5">
-        {!schedule && <FormField control={control} name="type" as={RadioField} label="Schedule type" options={SCHEDULE_TYPES} />}
+        {!schedule && <FormField control={control} name="type" as={RadioField} label="Schedule type" options={SCHEDULE_TYPES} onValueChange={() => recheck("startTime")} />}
         {/* The start of a saved series is fixed. */}
         {!(schedule && isRecurring) && (
           <div className="sm:max-w-60">
@@ -75,15 +88,31 @@ export function TimeSection({ form, schedule, today }) {
               as={DatePickerField}
               label={isRecurring ? "Start date" : "Meeting date"}
               min={today}
+              onValueChange={() => recheck("startTime", "untilDate")}
               hint={isRecurring ? "The first call is on the first chosen weekday from this date." : undefined}
             />
           </div>
         )}
         {isRecurring && <FormField control={control} name="weekdays" as={WeekdayField} label="Repeat on" />}
-        <div className="grid grid-cols-2 gap-4 sm:max-w-md">
-          <FormField control={control} name="startTime" as={TimeField} label="Start time" onValueChange={suggestEnd} />
-          <FormField control={control} name="endTime" as={TimeField} label="End time" />
+        <div className="sm:max-w-60">
+          <FormField
+            control={control}
+            name="startTime"
+            as={TimePickerField}
+            label="Start time"
+            onValueChange={(start) => updateEnd(start, duration)}
+            hint="Choose it or type it, for example 12:07 PM."
+          />
         </div>
+        <FormField
+          control={control}
+          name="endTime"
+          as={EndTimeField}
+          label="End time"
+          startTime={startTime}
+          duration={duration}
+          onDurationChange={changeDuration}
+        />
         <FormField
           control={control}
           name="timezone"

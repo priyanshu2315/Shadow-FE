@@ -7,7 +7,7 @@ import {
   formatInstant,
   formatTimeRange,
 } from "../src/utils/format.js";
-import { addMinutes, clockTimeOf, localDateOf, zonedInstant } from "../src/utils/time.js";
+import { addMinutes, clockTimeOf, localDateOf, parseClock, parseLocalDate, zonedInstant } from "../src/utils/time.js";
 
 describe("dates and times", () => {
   it("shows a call in its own timezone", () => {
@@ -45,5 +45,16 @@ describe("dates and times", () => {
   it("suggests an end time only on the same day", () => {
     expect(addMinutes("09:45", 30)).toBe("10:15");
     expect(addMinutes("23:45", 30)).toBeNull();
+  });
+
+  it("reads typed times", () => {
+    const typed = { "10:30": "10:30", "10:30 PM": "22:30", "1030pm": "22:30", 930: "09:30", "9.05 a.m.": "09:05", 9: "09:00", "12 am": "00:00", "12:15 PM": "12:15", "22:30": "22:30" };
+    for (const [text, time] of Object.entries(typed)) expect(parseClock(text), text).toBe(time);
+    for (const text of ["", "10:3", "24:00", "13 pm", "0 am", "10:60", "abc"]) expect(parseClock(text), text).toBeNull();
+  });
+
+  it("reads typed dates, day first", () => {
+    for (const text of ["4/1/2027", "04-01-2027", " 04.01.2027 ", "2027-01-04"]) expect(parseLocalDate(text), text).toBe("2027-01-04");
+    for (const text of ["", "30/02/2027", "1/13/2027", "04/01/27", "abc"]) expect(parseLocalDate(text), text).toBeNull();
   });
 });

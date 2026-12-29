@@ -66,7 +66,7 @@ Hosting: serve `dist/` as static files and answer every unknown path with `index
 
 - PRODUCT.md suggests TypeScript, TanStack Query, Zustand and shadcn/ui. FRONTEND_ARCHITECTURE.md asks for JavaScript, Redux Toolkit and own Tailwind components. PRODUCT.md gives the architecture document priority for tooling, so that one is followed.
 - FRONTEND_ARCHITECTURE.md was written for an admin panel. Its rules are used; its features that have no counterpart here are left out: roles and permissions, rich text, uploads, charts and the separate preview page (`sid` drafts). The API has no roles; `allowedActions` takes their place. The schedule form shows its preview beside the fields.
-- Additional libraries, approved: `socket.io-client`, `lucide-react`, `vitest`.
+- Additional libraries, approved: `socket.io-client`, `lucide-react`, `react-datepicker`, `vitest`.
 - React Router stays on version 6 as required. `npm audit` reports advisories that are fixed only in version 7. They concern server rendering and redirects to addresses from user input. This app has neither: never pass an address from user input to `<Link>` or `navigate()`.
 
 ## Not available yet

@@ -1,6 +1,17 @@
 // Translates between the values of the form and the bodies of the API.
 
+import { CUSTOM_DURATION, DURATIONS } from "../../constants/options.js";
+import { addMinutes, isClockTime, isLocalDate } from "../../utils/time.js";
 import { isHttpsLink } from "../../validation/common.js";
+
+const SUGGESTED_MINUTES = 30;
+
+// The entry of DURATIONS that fits the times of a form.
+export function durationOf({ startTime, endTime }) {
+  if (!endTime) return SUGGESTED_MINUTES;
+  const fits = ({ value }) => value !== CUSTOM_DURATION && isClockTime(startTime) && addMinutes(startTime, value) === endTime;
+  return DURATIONS.find(fits)?.value ?? CUSTOM_DURATION;
+}
 
 export const emptySchedule = (user) => ({
   meetingName: "",
@@ -65,8 +76,12 @@ const toRule = (values) => ({
 });
 
 const hasRule = (values) =>
-  Boolean(values.startDate && values.startTime && values.endTime && values.timezone) &&
-  (values.type === "ONE_TIME" || (values.weekdays.length > 0 && untilDateOf(values) !== ""));
+  isLocalDate(values.startDate) &&
+  isClockTime(values.startTime) &&
+  isClockTime(values.endTime) &&
+  Boolean(values.timezone) &&
+  (values.type === "ONE_TIME" ||
+    (values.weekdays.length > 0 && (values.repeatEnds !== "ON_DATE" || isLocalDate(values.untilDate))));
 
 // Body of POST /schedules/preview, or null while the form is not complete enough.
 export function toPreviewBody(values) {

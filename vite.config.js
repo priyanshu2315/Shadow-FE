@@ -10,7 +10,16 @@ export default defineConfig(({ command, mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     // The backend allows only this origin by default (CORS_ORIGINS), so never switch ports silently.
-    server: { port: 5173, strictPort: true },
+    server: {
+      port: 5173,
+      strictPort: true,
+      // Used when VITE_API_URL is http://localhost:5173/api: the browser then talks only to this
+      // server, so the backend needs no CORS entry for localhost. Not part of the build.
+      proxy: {
+        "/api": "http://13.234.139.57",
+        "/socket.io": { target: "http://13.234.139.57", changeOrigin: true, ws: true },
+      },
+    },
     preview: { port: 5173, strictPort: true },
     test: {
       include: ["tests/**/*.test.js"],

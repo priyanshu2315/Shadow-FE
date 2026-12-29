@@ -5,9 +5,10 @@ import { showServerError } from "../components/forms/serverErrors.js";
 
 // React Hook Form with a Yup schema. `submit(thunk)` returns the submit handler of a form:
 // `prepare` turns the values into the argument of the thunk, `onSuccess` receives the answer.
-export function useAppForm({ schema, defaultValues }) {
+// `mode` and `context` are the options of useForm; Yup tests can read `context`.
+export function useAppForm({ schema, defaultValues, mode, context }) {
   const dispatch = useDispatch();
-  const form = useForm({ resolver: yupResolver(schema), defaultValues });
+  const form = useForm({ resolver: yupResolver(schema), defaultValues, mode, context });
 
   const submit = (thunk, { prepare = (values) => values, onSuccess, onError } = {}) =>
     form.handleSubmit(async (values) => {

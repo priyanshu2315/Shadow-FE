@@ -1,5 +1,6 @@
 import { array, boolean, number, object, string } from "yup";
-import { clockField, endTimeField, meetingUrlField } from "./common.js";
+import { isLocalDate } from "../utils/time.js";
+import { clockField, dateField, endTimeField, meetingUrlField } from "./common.js";
 
 const isRecurring = { is: "RECURRING" };
 
@@ -7,16 +8,18 @@ const fields = {
   meetingName: string().trim().required("Enter a meeting name.").max(120, "Use at most 120 characters."),
   meetingUrl: meetingUrlField,
   type: string().required(),
-  startDate: string().required("Choose a date."),
+  startDate: dateField("Choose a date."),
   weekdays: array()
     .of(number().required())
     .when("type", { ...isRecurring, then: (field) => field.min(1, "Choose at least one day.") }),
   repeatEnds: string().required(),
   untilDate: string().when(["type", "repeatEnds", "startDate"], ([type, repeatEnds, startDate], field) =>
     type === "RECURRING" && repeatEnds === "ON_DATE"
-      ? field
-          .required("Choose the last date.")
-          .test("after-start", "The last date must not be before the start date.", (value) => !startDate || !value || value >= startDate)
+      ? dateField("Choose the last date.").test(
+          "after-start",
+          "The last date must not be before the start date.",
+          (value) => !isLocalDate(startDate) || !isLocalDate(value) || value >= startDate,
+        )
       : field,
   ),
   startTime: clockField("Choose a start time."),
@@ -30,8 +33,18 @@ const fields = {
   notifyOnFailure: boolean().required(),
 };
 
+// A new schedule starts in the future. The form passes the current date and time of its timezone as
+// context: { today, clock }.
 export const createScheduleSchema = object({
   ...fields,
+  startDate: fields.startDate.test("not-past", "Choose today or a later date.", (value, { options }) => {
+    const today = options.context?.today;
+    return !today || !isLocalDate(value) || value >= today;
+  }),
+  startTime: fields.startTime.test("future", "This time has already passed. Choose a later time.", (value, { options, parent }) => {
+    const { today, clock } = options.context ?? {};
+    return !today || !value || parent.type !== "ONE_TIME" || parent.startDate !== today || value > clock;
+  }),
   meetingUrl: meetingUrlField.required("Paste the Bridge meeting link."),
 });
 

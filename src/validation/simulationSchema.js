@@ -1,4 +1,5 @@
 import { boolean, object, string } from "yup";
+import { clockField, dateField } from "./common.js";
 
 export const simulationSchema = object({
   admission: string().required("Choose a value."),
@@ -10,6 +11,6 @@ export const simulationSchema = object({
 });
 
 export const clockSchema = object({
-  date: string().required("Choose a date."),
-  time: string().required("Choose a time."),
+  date: dateField("Choose a date."),
+  time: clockField("Choose a time."),
 });

@@ -39,3 +39,34 @@ export function addMinutes(time, minutes) {
   if (total >= 24 * 60) return null;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
+
+export const isClockTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value ?? "");
+
+export function isLocalDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  // "2027-02-30" would silently become 2 March.
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+// What people type: "10:30 PM", "1030pm", "10.30", "9" or "22:30". Returns "HH:mm" or null.
+export function parseClock(text) {
+  const match = /^(\d{1,2})(?:[:.]?(\d{2}))?\s*(?:([ap])\.?m?\.?)?$/i.exec(text.trim());
+  if (!match) return null;
+  const [, hourText, minute = "00", half] = match;
+  let hour = Number(hourText);
+  if (half) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (half.toLowerCase() === "p" ? 12 : 0);
+  }
+  const time = `${String(hour).padStart(2, "0")}:${minute}`;
+  return isClockTime(time) ? time : null;
+}
+
+// "4/1/2027", "04-01-2027" (day first) or "2027-01-04". Returns "YYYY-MM-DD" or null.
+export function parseLocalDate(text) {
+  const typed = text.trim();
+  const match = /^(\d{1,2})[/.\-\s](\d{1,2})[/.\-\s](\d{4})$/.exec(typed);
+  const date = match ? `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}` : typed;
+  return isLocalDate(date) ? date : null;
+}

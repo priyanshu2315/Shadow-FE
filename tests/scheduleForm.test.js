@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toCallChanges } from "../src/pages/calls/callForm.js";
 import {
+  durationOf,
   emptySchedule,
   toChangePreviewBody,
   toChanges,
@@ -8,6 +9,7 @@ import {
   toFormValues,
   toPreviewBody,
 } from "../src/pages/schedules/scheduleForm.js";
+import { problemsOf } from "../src/validation/common.js";
 import { createScheduleSchema, editScheduleSchema } from "../src/validation/scheduleSchema.js";
 
 const LINK = "https://bridge-beta.vayuz.com/room?roomId=abcdabcd";
@@ -78,6 +80,33 @@ describe("create a schedule", () => {
     for (const meetingUrl of ["http://bridge-beta.vayuz.com/room?roomId=a", "javascript:alert(1)", "https://user:pass@bridge-beta.vayuz.com/room?roomId=a", "meeting"]) {
       expect(await errorsOf(createScheduleSchema, { ...oneTime, meetingUrl })).toEqual(["meetingUrl"]);
     }
+  });
+});
+
+describe("dates and times of the form", () => {
+  it("refuses text that is no date or time", async () => {
+    expect(await errorsOf(createScheduleSchema, { ...oneTime, startDate: "30/02/2027", startTime: "10:3", endTime: "abc" })).toEqual([
+      "endTime",
+      "startDate",
+      "startTime",
+    ]);
+    expect(toPreviewBody({ ...oneTime, startTime: "10:3" })).toBeNull();
+    expect(toPreviewBody({ ...oneTime, startDate: "abc" })).toBeNull();
+  });
+
+  it("lists one problem per field and refuses the past", () => {
+    const at = (today, clock) => problemsOf(createScheduleSchema, oneTime, { today, clock }).map(({ path }) => path);
+    expect(at("2027-01-04", "09:59")).toEqual([]);
+    expect(at("2027-01-04", "10:00")).toEqual(["startTime"]);
+    expect(at("2027-01-05", "08:00")).toEqual(["startDate"]);
+    expect(problemsOf(createScheduleSchema, { ...series, startDate: "2027-01-04" }, { today: "2027-01-04", clock: "12:00" })).toEqual([]);
+    expect(problemsOf(createScheduleSchema, emptySchedule(user))).toHaveLength(5);
+  });
+
+  it("finds the length of a call", () => {
+    expect(durationOf({ startTime: "", endTime: "" })).toBe(30);
+    expect(durationOf({ startTime: "10:00", endTime: "10:45" })).toBe(45);
+    expect(durationOf({ startTime: "09:45", endTime: "10:35" })).toBe("CUSTOM");
   });
 });
 

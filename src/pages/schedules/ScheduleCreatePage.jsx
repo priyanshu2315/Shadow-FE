@@ -21,7 +21,8 @@ import { usePreview } from "../../hooks/usePreview.js";
 import { fetchConnection } from "../../redux/actions/bridgeActions.js";
 import { createSchedule, fetchDuplicate, previewSchedule } from "../../redux/actions/scheduleActions.js";
 import { createId } from "../../utils/id.js";
-import { localDateOf } from "../../utils/time.js";
+import { clockTimeOf, localDateOf } from "../../utils/time.js";
+import { problemsOf } from "../../validation/common.js";
 import { createScheduleSchema } from "../../validation/scheduleSchema.js";
 import { CreatePreview } from "./PreviewPanel.jsx";
 import { MeetingSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
@@ -31,10 +32,16 @@ function CreateForm({ initialValues, config, canCreate }) {
   const navigate = useNavigate();
   // One ID per opened form. Sending the form twice creates only one schedule.
   const [requestId] = useState(createId);
-  const form = useAppForm({ schema: createScheduleSchema, defaultValues: initialValues });
+  const now = useNow();
+  const [timezone, setTimezone] = useState(initialValues.timezone);
+  const today = localDateOf(now, timezone);
+  const context = { today, clock: clockTimeOf(now, timezone) };
+  const form = useAppForm({ schema: createScheduleSchema, defaultValues: initialValues, mode: "onTouched", context });
   const { control, formState, submit } = form;
   const values = useWatch({ control });
-  const today = localDateOf(useNow(), values.timezone);
+  if (values.timezone !== timezone) setTimezone(values.timezone);
+  // Not formState.isValid: an error of the server also sets that to false and would block a retry.
+  const problems = problemsOf(createScheduleSchema, values, context);
   const previewBody = toPreviewBody(values);
   const preview = usePreview(previewSchedule, previewBody);
 
@@ -53,8 +60,24 @@ function CreateForm({ initialValues, config, canCreate }) {
       <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
         <CreatePreview preview={preview} isReady={previewBody !== null} />
         <FormError control={control} />
+        {problems.length > 0 && (
+          <Alert kind="info" title="Complete these to create the scheduler">
+            <ul id="missing-fields" className="list-disc pl-4">
+              {problems.map(({ path, message }) => (
+                <li key={path}>{message}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
         <div className="flex gap-2">
-          <Button type="submit" variant="primary" loading={formState.isSubmitting} disabled={!canCreate} className="flex-1">
+          <Button
+            type="submit"
+            variant="primary"
+            loading={formState.isSubmitting}
+            disabled={!canCreate || problems.length > 0}
+            aria-describedby={problems.length > 0 ? "missing-fields" : undefined}
+            className="flex-1"
+          >
             Create Scheduler
           </Button>
           <Button to={ROUTES.SCHEDULES}>Cancel</Button>

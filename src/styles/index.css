@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "react-datepicker/dist/react-datepicker.css" layer(components);
 
 @theme {
   --color-navy: #0c1c39;
@@ -76,6 +77,49 @@
   /* 16px on phones, otherwise iOS zooms into the field. */
   .control {
     @apply block min-h-10 w-full rounded-[var(--radius)] border border-border-2 bg-surface px-3 py-2 text-base text-ink placeholder:text-muted focus:border-blue focus:outline-2 focus:outline-offset-0 focus:outline-blue/30 disabled:cursor-not-allowed disabled:bg-bg disabled:text-muted aria-invalid:border-red sm:text-[14px];
+  }
+
+  /* react-datepicker in the colors of the app. */
+  .react-datepicker-wrapper {
+    @apply block w-full;
+  }
+  .react-datepicker-popper {
+    @apply z-20;
+  }
+  .react-datepicker {
+    @apply overflow-hidden rounded-[var(--radius)] border-border bg-surface font-sans text-[13px] text-ink shadow-[var(--sh-lg)];
+  }
+  .react-datepicker__header {
+    @apply border-border bg-surface-2;
+  }
+  .react-datepicker__current-month {
+    @apply font-display text-[14px] font-semibold text-ink;
+  }
+  .react-datepicker__day-name {
+    @apply text-muted;
+  }
+  .react-datepicker__day {
+    @apply text-ink;
+  }
+  .react-datepicker__day--disabled,
+  .react-datepicker__day--outside-month {
+    @apply text-muted-2;
+  }
+  .react-datepicker__day--keyboard-selected {
+    @apply bg-blue-lt text-ink;
+  }
+  .react-datepicker__day--selected,
+  .react-datepicker__day--selected:not([aria-disabled="true"]):hover,
+  .react-datepicker__day--keyboard-selected:not([aria-disabled="true"]):hover {
+    @apply bg-blue text-white;
+  }
+  /* Would read out the placeholder date behind a time ("January 2000"). */
+  .react-datepicker--time-only .react-datepicker__aria-live {
+    @apply hidden;
+  }
+  /* Holds TimeColumns. */
+  .react-datepicker__children-container {
+    @apply m-0 w-auto p-0 leading-normal;
   }
 }
 
