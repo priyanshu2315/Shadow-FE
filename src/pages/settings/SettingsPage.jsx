@@ -16,6 +16,7 @@ import { useAuth } from "../../hooks/useAuth.js";
 import { changePassword, updateMe } from "../../redux/actions/authActions.js";
 import { notify } from "../../utils/notify.js";
 import { notificationSettingsSchema, passwordSchema, profileSchema } from "../../validation/settingsSchema.js";
+import { NameAlertForm } from "./NameAlertForm.jsx";
 
 const nothing = () => {};
 
@@ -77,9 +78,6 @@ function NotificationForm({ user }) {
         <div className="-mt-3 divide-y divide-border">
           <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="When a call is completed" />
           <FormField control={control} name="notifyOnFailure" as={SwitchField} label="When a call fails" />
-          {capabilities && !capabilities.nameMentions.available && (
-            <SwitchField label="When my name is mentioned" hint={capabilities.nameMentions.reason} value={false} onChange={nothing} disabled />
-          )}
           {capabilities && !capabilities.mobileAlerts.available && (
             <SwitchField label="Alerts on my phone" hint={capabilities.mobileAlerts.reason} value={false} onChange={nothing} disabled />
           )}
@@ -117,12 +115,14 @@ function PasswordForm() {
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const nameMentions = useSelector((state) => state.bridge.config.data?.capabilities.nameMentions);
   return (
     <>
       <PageHead title="Settings" />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <ProfileForm user={user} />
         <NotificationForm user={user} />
+        {nameMentions && <NameAlertForm user={user} unavailableReason={nameMentions.reason} />}
         <PasswordForm />
       </div>
     </>

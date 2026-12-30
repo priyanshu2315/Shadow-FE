@@ -9,6 +9,7 @@ const TARGETS = {
   ADD_LINK: { label: "Add link", to: ({ callId }) => ROUTES.CALL_EDIT(callId) },
   EDIT_CALL: { label: "Choose another time", to: ({ callId }) => ROUTES.CALL_EDIT(callId) },
   VIEW_CALL: { label: "View call", to: ({ callId }) => ROUTES.CALL(callId) },
+  JOIN_CALL: { label: "Open call", to: ({ callId }) => ROUTES.CALL(callId) },
   VIEW_SUMMARY: { label: "View summary", to: ({ callId }) => ROUTES.SUMMARY(callId) },
   RETRY_SUMMARY: { label: "View and try again", to: ({ callId }) => ROUTES.SUMMARY(callId) },
   RECONNECT_BRIDGE: { label: "Reconnect Bridge", to: () => ROUTES.BRIDGE },

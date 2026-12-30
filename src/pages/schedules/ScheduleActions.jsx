@@ -8,7 +8,7 @@ import { useModal } from "../../hooks/useModal.js";
 import { deleteSchedule, pauseSchedule, resumeSchedule } from "../../redux/actions/scheduleActions.js";
 import { notify } from "../../utils/notify.js";
 
-const RUNNING_CALL = "A call that is running now continues. To end it, open the call and choose “Leave now”.";
+const RUNNING_CALL = "A call that is running now continues. To end it, choose “Leave now”.";
 
 const CONFIRM = {
   PAUSE: {

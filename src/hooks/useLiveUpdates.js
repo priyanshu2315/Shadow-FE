@@ -10,7 +10,8 @@ const RELOAD_INTERVAL_MS = 500;
 const RECONNECT_DELAY_MS = 1000;
 
 // Keeps the visible data current. Events only say that something changed; the API has the details.
-export function useLiveUpdates(token) {
+// `onNotification` receives new notifications; keep the function stable.
+export function useLiveUpdates(token, onNotification) {
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -44,11 +45,12 @@ export function useLiveUpdates(token) {
       notify.error("Your session has ended. Please sign in again.");
     });
     for (const event of LIVE_EVENTS) socket.on(event, reloadSoon);
+    socket.on("notification.created", onNotification);
 
     return () => {
       clearTimeout(timer);
       clearTimeout(reconnectTimer);
       socket.close();
     };
-  }, [dispatch, token]);
+  }, [dispatch, token, onNotification]);
 }

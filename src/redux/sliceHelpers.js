@@ -24,22 +24,21 @@ const fail = (state, action) => {
 
 export const listState = { list: [], totalCount: 0, loaded: false, loading: false, error: null, requestId: null };
 
-export function addListCases(builder, thunk) {
+// `part` picks the piece of the slice that holds the data, for example (state) => state.current.
+export function addListCases(builder, thunk, part = (state) => state) {
   builder
-    .addCase(thunk.pending, start)
+    .addCase(thunk.pending, (state, action) => start(part(state), action))
     .addCase(thunk.fulfilled, (state, action) => {
-      if (!finish(state, action)) return;
-      state.list = action.payload.array;
-      state.totalCount = action.payload.totalCount;
-      state.loaded = true;
-      state.error = null;
+      const target = part(state);
+      if (!finish(target, action)) return;
+      const { array: list, totalCount } = action.payload;
+      Object.assign(target, { list, totalCount, loaded: true, error: null });
     })
-    .addCase(thunk.rejected, fail);
+    .addCase(thunk.rejected, (state, action) => fail(part(state), action));
 }
 
 export const itemState = { data: null, loaded: false, loading: false, error: null, requestId: null };
 
-// `part` picks the piece of the slice that holds the item, for example (state) => state.current.
 export function addItemCases(builder, thunk, part = (state) => state) {
   builder
     .addCase(thunk.pending, (state, action) => start(part(state), action))

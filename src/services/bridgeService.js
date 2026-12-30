@@ -11,6 +11,8 @@ export const getConnection = (options) => getAPI("/bridge/connection", options);
 // The agent token travels only in the body. The Authorization header always holds the Shadow session.
 export const testConnection = (agentToken) =>
   explain(postAPI("/bridge/connection/test", { agentToken: agentToken.trim() }, tokenCheck));
+// Checks the token that is already saved on the server.
+export const checkConnection = () => explain(postAPI("/bridge/connection/check", undefined, tokenCheck));
 export const saveConnection = (agentToken) =>
   explain(putAPI("/bridge/connection", { agentToken: agentToken.trim() }, tokenCheck));
 export const getImpact = (options) => getAPI("/bridge/connection/impact", options);

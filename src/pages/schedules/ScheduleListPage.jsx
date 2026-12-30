@@ -13,10 +13,12 @@ import { ResourceList } from "../../components/tables/ResourceList.jsx";
 import { SCHEDULE_STATUS } from "../../constants/badges.js";
 import { SCHEDULE_STATUS_OPTIONS } from "../../constants/options.js";
 import { ROUTES } from "../../constants/routes.js";
+import { useActiveCalls } from "../../hooks/useActiveCalls.js";
 import { useTableQuery } from "../../hooks/useTableQuery.js";
 import { fetchSchedules } from "../../redux/actions/scheduleActions.js";
 import { clearSchedules } from "../../redux/slices/scheduleSlice.js";
 import { DASH, formatCallTime, formatDate } from "../../utils/format.js";
+import { ActiveCallActions } from "../calls/ActiveCallActions.jsx";
 import { ScheduleActions } from "./ScheduleActions.jsx";
 import { WarningBadges } from "./ScheduleWarnings.jsx";
 
@@ -65,13 +67,23 @@ const COLUMNS = [
         DASH
       ),
   },
-  { key: "actions", header: "", render: (schedule) => <ScheduleActions schedule={schedule} asIcons /> },
+  {
+    key: "actions",
+    header: "",
+    render: (schedule) => (
+      <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
+        <ActiveCallActions scheduleId={schedule.id} />
+        <ScheduleActions schedule={schedule} asIcons />
+      </div>
+    ),
+  },
 ];
 
 export default function ScheduleListPage() {
   const navigate = useNavigate();
   const table = useTableQuery(TABLE);
   const data = useSelector((state) => state.schedules);
+  useActiveCalls();
   const open = useCallback((schedule) => navigate(ROUTES.SCHEDULE(schedule.id)), [navigate]);
   const { query, setSearch, setFilter } = table;
   const createButton = (

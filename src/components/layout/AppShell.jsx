@@ -4,6 +4,7 @@ import { Outlet, ScrollRestoration } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { useLiveUpdates } from "../../hooks/useLiveUpdates.js";
+import { useMentionAlerts } from "../../hooks/useMentionAlerts.jsx";
 import { useModal } from "../../hooks/useModal.js";
 import { fetchMe } from "../../redux/actions/authActions.js";
 import { fetchBridgeConfig } from "../../redux/actions/bridgeActions.js";
@@ -26,7 +27,7 @@ export function AppShell() {
   const menu = useModal();
   const isSimulation = useSelector((state) => state.bridge.config.data?.isSimulation ?? false);
 
-  useLiveUpdates(token);
+  useLiveUpdates(token, useMentionAlerts());
   useFetch(fetchBridgeConfig);
   // The saved session may have ended since the last visit. A 401 leads to sign-in.
   useEffect(() => {

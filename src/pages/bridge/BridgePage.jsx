@@ -1,6 +1,6 @@
 import { CalendarPlus } from "lucide-react";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Badge, StatusBadge } from "../../components/badges/Badge.jsx";
 import { Button } from "../../components/buttons/Button.jsx";
@@ -12,12 +12,12 @@ import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { DetailList } from "../../components/layout/DetailList.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
 import { CONNECTION_STATUS } from "../../constants/badges.js";
-import { attentionMessage, serviceProblem } from "../../constants/bridge.js";
+import { attentionMessage, LIVE_CHECK, serviceProblem } from "../../constants/bridge.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { useModal } from "../../hooks/useModal.js";
-import { disconnectBridge, fetchBridgeConfig, fetchConnection } from "../../redux/actions/bridgeActions.js";
+import { checkConnection, disconnectBridge, fetchBridgeConfig, fetchConnection } from "../../redux/actions/bridgeActions.js";
 import { formatInstant, plural } from "../../utils/format.js";
 import { notify } from "../../utils/notify.js";
 import { BridgeForm } from "./BridgeForm.jsx";
@@ -26,6 +26,7 @@ import { ImpactModal } from "./ImpactModal.jsx";
 const FACTS = [
   "Shadow connects to Bridge with your agent token and joins the calls that you schedule, at the times you choose.",
   "The assistant takes part as a disclosed agent, with microphone and camera off. Its connection is no proof that you attended.",
+  "It listens for your name only if you turn on name alerts in the settings. Nothing is recorded.",
   "The token is stored encrypted and never shown again.",
   "You can disconnect at any time. This deletes the saved connection and pauses all schedules.",
 ];
@@ -36,7 +37,24 @@ const EDIT_MODES = {
   RECONNECT: { title: "Reconnect Bridge", confirmTitle: "Reconnect Bridge?" },
 };
 
-function ConnectionDetails({ connection, onEdit, onDisconnect }) {
+// Checks the saved token, so nobody has to paste it again.
+function useConnectionCheck() {
+  const dispatch = useDispatch();
+  const [isChecking, setIsChecking] = useState(false);
+  const [result, setResult] = useState(null);
+  const check = async () => {
+    setIsChecking(true);
+    setResult(null);
+    const { payload, error } = await dispatch(checkConnection());
+    setIsChecking(false);
+    if (error) setResult({ kind: "error", text: payload.message });
+    // A token that no longer works changes the status, and the page then says what to do.
+    else if (payload.status === "CONNECTED") setResult({ kind: "success", text: "The saved token works. Shadow can connect to Bridge." });
+  };
+  return { check, isChecking, result };
+}
+
+function ConnectionDetails({ connection, disabled, onEdit, onDisconnect }) {
   const { user } = useAuth();
   const tokenSavedAt = useSelector((state) => state.bridge.tokenSavedAt);
   const isLive = useSelector((state) => state.bridge.config.data.mode === "LIVE");
@@ -44,8 +62,9 @@ function ConnectionDetails({ connection, onEdit, onDisconnect }) {
   // it is certain only for a token that was saved since the app was opened.
   const usesToken = isLive || (tokenSavedAt !== null && tokenSavedAt === connection.lastVerifiedAt);
   const needsAttention = connection.status === "NEEDS_ATTENTION";
+  const { check, isChecking, result } = useConnectionCheck();
   const reconnect = (
-    <Button variant={needsAttention ? "primary" : "secondary"} onClick={() => onEdit("RECONNECT")}>
+    <Button variant={needsAttention ? "primary" : "secondary"} disabled={isChecking} onClick={() => onEdit("RECONNECT")}>
       Reconnect Bridge
     </Button>
   );
@@ -66,10 +85,21 @@ function ConnectionDetails({ connection, onEdit, onDisconnect }) {
           { label: "Authentication method", value: usesToken ? "Agent Token" : "Saved Bridge connection" },
         ]}
       />
+      {result && <Alert kind={result.kind}>{result.text}</Alert>}
+      {isChecking && isLive && (
+        <p role="status" className="text-ink-2">
+          {LIVE_CHECK}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => onEdit("REPLACE")}>Replace Token</Button>
+        <Button onClick={check} loading={isChecking} disabled={disabled}>
+          Test Connection
+        </Button>
+        <Button disabled={isChecking} onClick={() => onEdit("REPLACE")}>
+          Replace Token
+        </Button>
         {!needsAttention && reconnect}
-        <Button variant="danger" onClick={onDisconnect}>
+        <Button variant="danger" disabled={isChecking} onClick={onDisconnect}>
           Disconnect Bridge
         </Button>
       </div>
@@ -132,7 +162,12 @@ export default function BridgePage() {
               onSaved={saved}
             />
           ) : (
-            <ConnectionDetails connection={connection.data} onEdit={setEditMode} onDisconnect={() => disconnectModal.open()} />
+            <ConnectionDetails
+              connection={connection.data}
+              disabled={serviceProblem(config.data)?.blocksToken}
+              onEdit={setEditMode}
+              onDisconnect={() => disconnectModal.open()}
+            />
           )}
         </Card>
         <Card title="How Shadow uses it">

@@ -18,6 +18,7 @@ import { ResourceList } from "../../components/tables/ResourceList.jsx";
 import { CONNECTION_STATUS, SCHEDULE_STATUS } from "../../constants/badges.js";
 import { LINK_MODES, WEEKDAYS } from "../../constants/options.js";
 import { ROUTES } from "../../constants/routes.js";
+import { useActiveCalls } from "../../hooks/useActiveCalls.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { useModal } from "../../hooks/useModal.js";
 import { useTableQuery } from "../../hooks/useTableQuery.js";
@@ -28,6 +29,7 @@ import { clearCalls } from "../../redux/slices/callSlice.js";
 import { clearCurrentSchedule } from "../../redux/slices/scheduleSlice.js";
 import { DASH, formatCallTime, formatDate, formatTimeRange, plural } from "../../utils/format.js";
 import { notify } from "../../utils/notify.js";
+import { ActiveCallActions } from "../calls/ActiveCallActions.jsx";
 import { SCHEDULE_HISTORY_COLUMNS, UPCOMING_COLUMNS } from "../calls/callColumns.jsx";
 import { CallFilters } from "../calls/CallFilters.jsx";
 import { CALL_HISTORY_TABLE } from "../calls/callLists.js";
@@ -173,6 +175,7 @@ function ScheduleDetail({ id }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: schedule, error } = useSelector((store) => store.schedules.current);
   const reload = useFetch(fetchSchedule, { id });
+  useActiveCalls(id);
   useEffect(
     () => () => {
       dispatch(clearCurrentSchedule());
@@ -223,9 +226,12 @@ function ScheduleDetail({ id }) {
             kind="info"
             title="A call is running now"
             action={
-              <Button size="sm" to={ROUTES.CALL(schedule.activeCallId)}>
-                View call
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" to={ROUTES.CALL(schedule.activeCallId)}>
+                  View call
+                </Button>
+                <ActiveCallActions scheduleId={schedule.id} />
+              </div>
             }
           />
         )}

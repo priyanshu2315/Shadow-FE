@@ -1,5 +1,5 @@
 import { createSlice, isAnyOf } from "@reduxjs/toolkit";
-import { disconnectBridge, saveConnection } from "../actions/bridgeActions.js";
+import { checkConnection, disconnectBridge, saveConnection } from "../actions/bridgeActions.js";
 import { deleteCall, leaveCall, skipCall, updateCall } from "../actions/callActions.js";
 import {
   createSchedule,
@@ -14,6 +14,7 @@ import { deleteSummary, retrySummary } from "../actions/summaryActions.js";
 
 const MUTATIONS = [
   saveConnection,
+  checkConnection,
   disconnectBridge,
   createSchedule,
   updateSchedule,

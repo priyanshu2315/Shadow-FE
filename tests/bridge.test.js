@@ -2,7 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { beforeEach, describe, expect, it } from "vitest";
 import { serviceProblem } from "../src/constants/bridge.js";
 import { attachStore, client } from "../src/redux/axiosClient.js";
-import { disconnectBridge, saveConnection, testConnection } from "../src/redux/actions/bridgeActions.js";
+import { checkConnection, disconnectBridge, saveConnection, testConnection } from "../src/redux/actions/bridgeActions.js";
 import authReducer from "../src/redux/slices/authSlice.js";
 import bridgeReducer from "../src/redux/slices/bridgeSlice.js";
 import liveReducer from "../src/redux/slices/liveSlice.js";
@@ -114,6 +114,28 @@ describe("agent token requests", () => {
     await store.dispatch(testConnection(() => TOKEN));
     await store.dispatch(saveConnection(() => TOKEN));
     for (const { timeout } of requests) expect(timeout).toBeGreaterThan(30_000);
+  });
+
+  it("checks the saved token without sending one, and shows the new state", async () => {
+    answerWith(200, { data: CONNECTED });
+    await store.dispatch(saveConnection(() => TOKEN));
+    const verified = { ...CONNECTED, lastVerifiedAt: "2027-01-02T02:30:00.000Z" };
+    answerWith(200, { data: verified });
+    await store.dispatch(checkConnection());
+    expect(requests[1]).toMatchObject({ method: "post", url: "/bridge/connection/check" });
+    expect(requests[1].data).toBeUndefined();
+    expect(requests[1].timeout).toBeGreaterThan(30_000);
+    expect(store.getState().bridge).toMatchObject({ connection: { data: verified }, tokenSavedAt: verified.lastVerifiedAt });
+
+    const expired = { ...verified, status: "NEEDS_ATTENTION", reason: "LOGIN_EXPIRED", reasonLabel: "Login expired" };
+    answerWith(200, { data: expired });
+    await store.dispatch(checkConnection());
+    expect(store.getState().bridge.connection.data).toEqual(expired);
+
+    answerWith(503, { error: "x", code: "BRIDGE_UNAVAILABLE" });
+    const { payload } = await store.dispatch(checkConnection());
+    expect(payload.message).toMatch(/^Bridge is temporarily unavailable/);
+    expect(store.getState().bridge.connection.data).toEqual(expired);
   });
 
   it("reloads when Bridge was already disconnected", async () => {

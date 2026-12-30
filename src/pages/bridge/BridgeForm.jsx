@@ -5,6 +5,7 @@ import { FormError } from "../../components/forms/FormError.jsx";
 import { FormField } from "../../components/forms/FormField.jsx";
 import { TokenField } from "../../components/inputs/TokenField.jsx";
 import { DetailList } from "../../components/layout/DetailList.jsx";
+import { LIVE_CHECK } from "../../constants/bridge.js";
 import { useAppForm } from "../../hooks/useAppForm.js";
 import { saveConnection, testConnection } from "../../redux/actions/bridgeActions.js";
 import { bridgeSchema } from "../../validation/bridgeSchema.js";
@@ -35,8 +36,6 @@ function LivePanel() {
     </Alert>
   );
 }
-
-const LIVE_CHECK = "Bridge checks the token. This can take up to 30 seconds.";
 
 // Connects, reconnects or replaces. `confirmTitle`: a connection exists, so show the effect first.
 // `disabled`: the server cannot check tokens.

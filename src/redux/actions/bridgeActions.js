@@ -8,4 +8,5 @@ export const fetchImpact = createFetchThunk("bridge/fetchImpact", (_arg, options
 // Redux actions, and the token itself must never get there.
 export const testConnection = createAppThunk("bridge/test", (readToken) => bridgeService.testConnection(readToken()));
 export const saveConnection = createAppThunk("bridge/save", (readToken) => bridgeService.saveConnection(readToken()));
+export const checkConnection = createAppThunk("bridge/check", () => bridgeService.checkConnection());
 export const disconnectBridge = createAppThunk("bridge/disconnect", () => bridgeService.disconnect());

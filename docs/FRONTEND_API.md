@@ -72,9 +72,10 @@ Show a call with its own `localDate`, `startTime`, `endTime` and `timezone`, not
 1. `GET /bridge/connection`. With status `NOT_CONNECTED`, show the connect step.
 2. `POST /bridge/connection/test` checks the agent token and saves nothing.
 3. `PUT /bridge/connection` checks again and saves. The same call reconnects and replaces.
-4. Keep the agent token out of storage and error reports. Clear it on success, cancellation or unmount.
-5. Before replacing or disconnecting, show `GET /bridge/connection/impact`, then call `PUT` or `DELETE`.
-6. After a disconnect all schedules are paused. Connecting again does **not** resume them: use `POST /schedules/:id/resume`.
+4. `POST /bridge/connection/check` checks the token that is already saved. Offer it as "Test connection" beside a saved connection.
+5. Keep the agent token out of storage and error reports. Clear it on success, cancellation or unmount.
+6. Before replacing or disconnecting, show `GET /bridge/connection/impact`, then call `PUT` or `DELETE`.
+7. After a disconnect all schedules are paused. Connecting again does **not** resume them: use `POST /schedules/:id/resume`.
 
 ### Create a schedule
 1. Create a new UUID (`crypto.randomUUID()`) when the form opens. This is `requestId`.
@@ -176,10 +177,12 @@ There is no refresh token. When the session expires, requests return 401.
 | Endpoint | Body | Success | Errors |
 |---|---|---|---|
 | GET /users/me | – | 200 user | |
-| PATCH /users/me | any of `name`, `timezone`, `notifyOnCompletion`, `notifyOnFailure` | 200 user | |
+| PATCH /users/me | any of `name`, `timezone`, `notifyOnCompletion`, `notifyOnFailure`, `mentionNames`, `mentionEmail` | 200 user | |
 | POST /users/me/password | `{ "currentPassword", "newPassword" }` | 204, other sessions end | 422 `WRONG_PASSWORD` |
 
 `timezone` and the two notification settings are defaults for **new** schedules. Existing schedules keep their own values. The email address cannot be changed.
+
+`mentionNames`: up to 5 names or spellings, Latin letters, each with 3 letters or more. Live calls that start afterwards listen for them and send a `NAME_MENTIONED` notification. An empty list switches this off. `mentionEmail` (default `true`): also send an email at once. Offer it only when `capabilities.nameMentions.available` is true in `GET /bridge/config`.
 
 ---
 
@@ -198,7 +201,7 @@ There is no refresh token. When the session expires, requests return 401.
       "microphone": { "available": false, "reason": "A cloud assistant cannot use your computer's microphone." },
       "camera": { "available": false, "reason": "A cloud assistant cannot use your computer's camera." },
       "summary": { "available": true, "reason": null },
-      "nameMentions": { "available": false, "reason": "No approved live caption source is connected." },
+      "nameMentions": { "available": false, "reason": "Simulated calls have no sound." },
       "mobileAlerts": { "available": false, "reason": "No approved mobile notification channel is connected." }
     },
     "testAgentToken": "bridge-agent-demo",
@@ -253,6 +256,15 @@ The original simulation form also accepts the following request. Mixing both for
 - Save: **200** the connection object above
 
 Errors for both: 422 `BRIDGE_INVALID_CREDENTIALS`, 422 `BRIDGE_VERIFICATION_REQUIRED`, 503 `BRIDGE_UNAVAILABLE`, 503 `BRIDGE_NOT_READY`. In live mode a real sign-in runs: it can take up to 20 seconds (show a loading state, allow at least 30 seconds), and after 10 checks in 15 minutes the answer is 429 `TOO_MANY_ATTEMPTS`. Save only: 409 `CALL_IN_PROGRESS` when replacing with another account during a call.
+
+### POST /bridge/connection/check
+
+Checks the saved token again. Send no body. **200** with the connection object:
+
+- `CONNECTED`: the token works. `lastVerifiedAt` is new. A connection that needed attention is repaired.
+- `NEEDS_ATTENTION`: Bridge no longer accepts the token. See `reasonLabel` and ask for a new token.
+
+Errors: 404 `BRIDGE_NOT_CONNECTED` (nothing saved), 503 `BRIDGE_UNAVAILABLE` or `BRIDGE_NOT_READY` (temporary; the saved connection stays as it is), 429 `TOO_MANY_ATTEMPTS`. It takes as long as the test above and counts towards the same limit.
 
 ### GET /bridge/connection/impact
 
@@ -713,6 +725,7 @@ Query: `skip`, `limit`, `unreadOnly` (`true` or `false`). Newest first.
 | `LINK_NEEDED` | `ADD_LINK` | The call, ready for a new link |
 | `BRIDGE_ATTENTION` | `RECONNECT_BRIDGE` | Bridge connection |
 | `CALL_COMPLETED`, `CALL_FAILED`, `CALL_SKIPPED` | `VIEW_CALL` | The call |
+| `NAME_MENTIONED` | `JOIN_CALL` | The call. Show this one at once: somebody may be waiting. At most one every two minutes |
 | `SUMMARY_READY` | `VIEW_SUMMARY` | The summary |
 | `SUMMARY_FAILED` | `RETRY_SUMMARY` | The summary |
 | `TIME_REVIEW` | `EDIT_CALL` | The call, to choose another time |

@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { attachStore, client } from "../src/redux/axiosClient.js";
-import { fetchCall, fetchCalls, skipCall } from "../src/redux/actions/callActions.js";
+import { fetchActiveCalls, fetchCall, fetchCalls, skipCall } from "../src/redux/actions/callActions.js";
 import { login } from "../src/redux/actions/authActions.js";
 import authReducer from "../src/redux/slices/authSlice.js";
 import callReducer from "../src/redux/slices/callSlice.js";
@@ -108,6 +108,13 @@ describe("loading lists", () => {
     await store.dispatch(fetchCalls({ query: {}, background: true }));
     expect(store.getState().calls).toMatchObject({ list: [{ id: "a" }], error: null });
     expect(notify.error).not.toHaveBeenCalled();
+  });
+
+  it("keeps the running calls apart from the list on the page", async () => {
+    answerWith(({ params }) => list(params.scope === "active" ? "running" : "a"));
+    await store.dispatch(fetchCalls({ query: { scope: "past" } }));
+    await store.dispatch(fetchActiveCalls({ scheduleId: "s" }));
+    expect(store.getState().calls).toMatchObject({ list: [{ id: "a" }], active: { list: [{ id: "running" }], loaded: true } });
   });
 
   it("notices when the shown record was deleted", async () => {

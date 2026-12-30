@@ -15,6 +15,9 @@ export function toBridgeError(error) {
   return { ...error, message };
 }
 
+// In live mode Bridge opens in a browser on the server.
+export const LIVE_CHECK = "Bridge checks the token. This can take up to 30 seconds.";
+
 const SETUP_PENDING = {
   title: "Bridge setup pending",
   text: "The Bridge setup of this server is not finished. Until then tokens cannot be checked, new schedules cannot be created and no meetings are joined.",
