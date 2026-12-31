@@ -5,6 +5,7 @@ const silent = { silent: true };
 
 export const register = (body) => postAPI("/auth/register", body, silent);
 export const login = (body) => postAPI("/auth/login", body, silent);
+export const loginByEmailLink = (token) => postAPI("/auth/email-link", { token }, silent);
 export const logout = () => postAPI("/auth/logout", undefined, silent);
 export const verifyEmail = (token) => postAPI("/auth/verify-email", { token }, silent);
 export const resendVerification = (email) => postAPI("/auth/resend-verification", { email }, silent);

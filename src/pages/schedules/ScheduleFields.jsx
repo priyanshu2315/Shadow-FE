@@ -210,7 +210,7 @@ export function OptionsSection({ form, schedule, capabilities }) {
           disabled={!capabilities.summary.available && !schedule?.summaryEnabled}
           hint={
             capabilities.summary.reason ??
-            "After each call, its permitted captions are turned into a short summary. Only you can see it. No audio is recorded."
+            "After each call, its text is sent to an AI service (Groq), which writes a short summary. Only you can see it. No sound is sent or saved."
           }
         />
         <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="Tell me when a call is completed" hint="In Shadow and by email." />

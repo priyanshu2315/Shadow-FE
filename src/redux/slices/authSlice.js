@@ -1,5 +1,5 @@
 import { createSlice, isAnyOf } from "@reduxjs/toolkit";
-import { fetchMe, login, register, updateMe } from "../actions/authActions.js";
+import { fetchMe, login, loginByEmailLink, register, updateMe } from "../actions/authActions.js";
 import { sessionEnded } from "../sessionEnded.js";
 
 // `signedOut`: the user chose to leave, so the next sign-in does not return to the last page.
@@ -14,7 +14,7 @@ const authSlice = createSlice({
       .addCase(sessionEnded, (state, { payload }) => {
         Object.assign(state, initialState, { signedOut: payload?.signedOut ?? false });
       })
-      .addMatcher(isAnyOf(login.fulfilled, register.fulfilled), (state, { payload }) => {
+      .addMatcher(isAnyOf(login.fulfilled, loginByEmailLink.fulfilled, register.fulfilled), (state, { payload }) => {
         // After registering, the token is null when the email address must be confirmed first.
         if (!payload.token) return;
         Object.assign(state, { token: payload.token, expiresAt: payload.expiresAt, user: payload.user, signedOut: false });

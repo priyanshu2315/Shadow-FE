@@ -79,8 +79,8 @@ function SummaryContent({ content }) {
 
 const WITHOUT_CONTENT = {
   OFF: { title: "Summary is off", text: "No summary was requested for this call." },
-  PENDING: { title: "Not ready yet", text: "The summary is written after the call. This page updates by itself." },
-  GENERATING: { title: "The summary is being written", text: "This page updates by itself." },
+  PENDING: { title: "Not ready yet", text: "The summary is written after the call. A long call takes some minutes. This page updates by itself." },
+  GENERATING: { title: "The summary is being written", text: "A long call takes some minutes. This page updates by itself." },
   UNAVAILABLE: { title: "No summary available", text: "There is no summary for this call." },
   FAILED: { title: "The summary could not be created", text: "The result of the call has not changed. You can try again." },
 };
@@ -139,7 +139,7 @@ function SummaryDetail({ callId }) {
               )
             }
           >
-            {status === "UNAVAILABLE" && reasonLabel ? reasonLabel : placeholder.text}
+            {["UNAVAILABLE", "FAILED"].includes(status) && reasonLabel ? reasonLabel : placeholder.text}
           </EmptyState>
         </Card>
       )}

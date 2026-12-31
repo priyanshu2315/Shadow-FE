@@ -4,6 +4,7 @@ import { createAppThunk } from "../createAppThunk.js";
 
 export const register = createAppThunk("auth/register", (body) => authService.register(body));
 export const login = createAppThunk("auth/login", (body) => authService.login(body));
+export const loginByEmailLink = createAppThunk("auth/loginByEmailLink", (token) => authService.loginByEmailLink(token));
 export const logout = createAppThunk("auth/logout", () => authService.logout());
 export const verifyEmail = createAppThunk("auth/verifyEmail", (token) => authService.verifyEmail(token));
 export const resendVerification = createAppThunk("auth/resendVerification", (email) => authService.resendVerification(email));

@@ -8,7 +8,7 @@ on:
 env:
   IMAGE_NAME: shadow-fe
   # Change this before every push, or the new image replaces the old one with the same tag.
-  IMAGE_TAG: "06"
+  IMAGE_TAG: "07"
   # Address of the Shadow API, including /api. It is built into the image and visible in the browser.
   VITE_API_URL: http://13.234.139.57/api
 

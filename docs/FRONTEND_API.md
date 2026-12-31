@@ -166,6 +166,7 @@ There is no refresh token. When the session expires, requests return 401.
 
 | Endpoint | Body | Success | Errors |
 |---|---|---|---|
+| POST /auth/email-link | `{ "token" }`. Emails about a call link to `<FRONTEND_URL>/calls/:id#signin=<token>`. The token works several times, for 24 hours or until the password changes | 200, as after `login`. The session lasts 24 hours | 400 `INVALID_TOKEN` |
 | POST /auth/verify-email | `{ "token" }` | 204 | 400 `INVALID_TOKEN` |
 | POST /auth/resend-verification | `{ "email" }` | 202 `{ "data": { "message" } }` | 503 `SERVICE_DEGRADED` |
 | POST /auth/forgot-password | `{ "email" }` | 202 `{ "data": { "message" } }` | 503 `SERVICE_DEGRADED` |
