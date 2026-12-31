@@ -113,7 +113,7 @@ A call can also be `FAILED` directly at its start time, for example when Bridge 
 "Connected" describes the assistant's connection. Do not present it as proof that the user attended.
 
 ### Summary of a call
-`PENDING → GENERATING → READY`, or `UNAVAILABLE`, or `FAILED`. After `FAILED`, `POST /summaries/:callId/retry`. The call result never changes because of a summary.
+`PENDING → GENERATING → READY`, or `UNAVAILABLE`, or `FAILED`. After `FAILED`, `POST /summaries/:callId/retry`. A call that ended without a summary (`OFF` or `UNAVAILABLE`) can still get one from its saved text: `POST /summaries/:callId`. The call result never changes because of a summary.
 
 ---
 
@@ -564,7 +564,7 @@ Errors: the rule codes of `POST /schedules`, plus 409 `OVERRIDES_EXIST`, `SCHEDU
 - `connectedSeconds` is filled when the call ends and excludes gaps.
 - `overrides`: this date has its own link, time or summary setting.
 - `timeIssue`: `NONEXISTENT` (the clock change skips this time; the call is `SKIPPED` until the user edits its time), `AMBIGUOUS` (the time happens twice; the first one is used) or `null`.
-- `allowedActions`: `EDIT`, `SKIP`, `LEAVE`, `DELETE`, `VIEW_SUMMARY`, `RETRY_SUMMARY`.
+- `allowedActions`: `EDIT`, `SKIP`, `LEAVE`, `DELETE`, `VIEW_SUMMARY`, `RETRY_SUMMARY`, `CREATE_SUMMARY`.
 
 ### GET /calls
 
@@ -700,6 +700,7 @@ Works in every state. `content` is `null` unless `status` is `READY`.
 
 | Endpoint | Success | Errors |
 |---|---|---|
+| POST /summaries/:callId | 202 `{ "data": { "callId", "status": "PENDING" } }` | 409 `NO_TEXT`, `SUMMARY_NOT_POSSIBLE`, 422 `SUMMARY_UNAVAILABLE` |
 | POST /summaries/:callId/retry | 202 `{ "data": { "callId", "status": "PENDING" } }` | 409 `SUMMARY_NOT_FAILED` |
 | DELETE /summaries/:callId | 204. The status becomes `UNAVAILABLE` | 404 `NOT_FOUND` |
 

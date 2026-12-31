@@ -61,14 +61,15 @@ Hosting: serve `dist/` as static files and answer every unknown path with `index
 - **Bridge agent token:** it exists only in the form of the Bridge page. Thunks receive a function that reads it, because their arguments are visible in Redux DevTools. Never put the token itself into an action, the store, an address or a log.
 - **Time:** meetings use the demo clock of the user. Take the current time from `useNow()`, never from `new Date()`.
 - **Actions** are shown according to `allowedActions` of each record.
+- **Schedule form:** create and edit share the sections in `ScheduleFields.jsx` and their `ScheduleLayout`: inputs on the left, media, summary and alerts on the right, preview and buttons below. All inputs of a new schedule must fit on a 1366×768 screen without scrolling, so keep hints short.
 
 ## Choices where the documents differ
 
 - PRODUCT.md suggests TypeScript, TanStack Query, Zustand and shadcn/ui. FRONTEND_ARCHITECTURE.md asks for JavaScript, Redux Toolkit and own Tailwind components. PRODUCT.md gives the architecture document priority for tooling, so that one is followed.
-- FRONTEND_ARCHITECTURE.md was written for an admin panel. Its rules are used; its features that have no counterpart here are left out: roles and permissions, rich text, uploads, charts and the separate preview page (`sid` drafts). The API has no roles; `allowedActions` takes their place. The schedule form shows its preview beside the fields.
+- FRONTEND_ARCHITECTURE.md was written for an admin panel. Its rules are used; its features that have no counterpart here are left out: roles and permissions, rich text, uploads, charts and the separate preview page (`sid` drafts). The API has no roles; `allowedActions` takes their place. The schedule form shows its preview below the fields.
 - Additional libraries, approved: `socket.io-client`, `lucide-react`, `react-datepicker`, `vitest`.
 - React Router stays on version 6 as required. `npm audit` reports advisories that are fixed only in version 7. They concern server rendering and redirects to addresses from user input. This app has neither: never pass an address from user input to `<Link>` or `navigate()`.
 
 ## Not available yet
 
-Microphone and camera, summaries of real meetings, name alerts and mobile notifications. The app shows them as unavailable, with the reason from the API.
+Microphone, camera and mobile notifications. AI summaries and name alerts depend on the server: summaries need a Groq API key, both need their speech model. The app disables what is missing and shows the reason from the API.
