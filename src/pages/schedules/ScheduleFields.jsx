@@ -5,38 +5,52 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/buttons/Button.jsx";
 import { FormField } from "../../components/forms/FormField.jsx";
+import { ChipsField } from "../../components/inputs/ChipsField.jsx";
 import { DatePickerField } from "../../components/inputs/DatePickerField.jsx";
 import { DurationField } from "../../components/inputs/DurationField.jsx";
-import { RadioField } from "../../components/inputs/RadioField.jsx";
 import { SelectField } from "../../components/inputs/SelectField.jsx";
 import { SwitchField } from "../../components/inputs/SwitchField.jsx";
 import { TextField } from "../../components/inputs/TextField.jsx";
 import { TimePickerField } from "../../components/inputs/TimePickerField.jsx";
 import { WeekdayField } from "../../components/inputs/WeekdayField.jsx";
 import { Card } from "../../components/layout/Card.jsx";
-import { CUSTOM_DURATION, LINK_MODES, REPEAT_ENDS, SCHEDULE_TYPES, timezoneOptions } from "../../constants/options.js";
+import { CUSTOM_DURATION, DURATIONS, LINK_MODES, SCHEDULE_TYPES, timezoneOptions } from "../../constants/options.js";
 import { ROUTES } from "../../constants/routes.js";
 import { rejoinProblem } from "../../utils/rejoin.js";
 import { addMinutes, isClockTime } from "../../utils/time.js";
-import { EndTimeField } from "./EndTimeField.jsx";
 import { durationOf, rightNow } from "./scheduleForm.js";
 
 // The sections of the schedule form. Create and edit use the same ones; `schedule` is set only
-// while editing.
+// while editing. All inputs fit on the screen of a laptop, so hints are short.
+
+const COLUMNS = "grid items-start gap-x-4 gap-y-3 md:grid-cols-[1fr_1fr_1.25fr]";
+
+// The inputs beside the options, and below them the preview and the buttons.
+export function ScheduleLayout({ inputs, options, preview, actions, ...props }) {
+  return (
+    <form {...props} noValidate className="grid items-start gap-4 xl:grid-cols-[1fr_20rem]">
+      <div className="min-w-0 space-y-4">{inputs}</div>
+      <div className="min-w-0">{options}</div>
+      <div className="min-w-0">{preview}</div>
+      <div className="min-w-0 space-y-4">{actions}</div>
+    </form>
+  );
+}
 
 export function MeetingSection({ form, schedule, linkExample }) {
   const { control } = form;
+  const type = useWatch({ control, name: "type" });
   const linkMode = useWatch({ control, name: "linkMode" });
-  const linkPerCall = schedule?.linkMode === "NEW_LINK_EACH_CALL" && linkMode === "NEW_LINK_EACH_CALL";
+  const isRecurring = type === "RECURRING";
+  const isLinkPerCall = isRecurring && linkMode === "NEW_LINK_EACH_CALL";
+  const hasOwnLinks = isLinkPerCall && schedule?.linkMode === "NEW_LINK_EACH_CALL";
   const keepsLink = schedule && schedule.linkMode === "SAME_LINK";
 
   return (
-    <Card title="Meeting">
-      <div className="space-y-4">
+    <Card dense title="Meeting">
+      <div className={isRecurring ? COLUMNS : "grid items-start gap-4 md:grid-cols-2"}>
         <FormField control={control} name="meetingName" as={TextField} label="Meeting name" placeholder="Daily standup" maxLength={120} autoComplete="off" />
-        {linkPerCall ? (
-          <p className="text-ink-2">Every date of this series has its own link. Add the links on the schedule page.</p>
-        ) : (
+        {!hasOwnLinks && (
           <FormField
             control={control}
             name="meetingUrl"
@@ -47,18 +61,48 @@ export function MeetingSection({ form, schedule, linkExample }) {
             label="Bridge meeting link"
             placeholder={linkExample ?? "https://"}
             required={!keepsLink}
-            hint={keepsLink ? `Current link: ${schedule.maskedLink}. Leave empty to keep it.` : "Paste the link from your Bridge invitation."}
+            hint={keepsLink ? `Current link: ${schedule.maskedLink}. Leave empty to keep it.` : undefined}
           />
         )}
+        {isRecurring && <FormField control={control} name="linkMode" as={SelectField} label="Link of later dates" options={LINK_MODES} />}
       </div>
+      {isLinkPerCall && (
+        <p className="mt-3 text-[13px] text-ink-2">
+          {hasOwnLinks
+            ? "Every date of this series has its own link. Add the links on the schedule page."
+            : "This link is for the first date only. Add a link to every later date. We remind you 24 hours before, and a call without a link is skipped."}
+        </p>
+      )}
     </Card>
   );
 }
 
-export function TimeSection({ form, schedule, today }) {
-  const { control, getValues, setValue, trigger } = form;
+const RejoinField = (props) => <DurationField {...props} error={rejoinProblem(props.value)} />;
+
+function EndTimeField({ startTime, duration, error, ...props }) {
+  const isNextDay = !props.value && duration !== CUSTOM_DURATION && isClockTime(startTime);
+  return <TimePickerField {...props} error={isNextDay ? "The call must end on the same day." : error} />;
+}
+
+// What happens when somebody says the name of the user, and which names count.
+function NameNote({ capability }) {
+  const names = useSelector((state) => state.auth.user.mentionNames ?? []);
+  if (!capability.available) return `Shadow cannot react to your name: ${capability.reason}`;
+  return (
+    <>
+      <strong className="font-medium text-ink">When somebody says your name,</strong> Shadow leaves, emails you and joins again after this time, until the
+      call ends.{" "}
+      {names.length > 0 ? `It listens for: ${names.join(", ")}. ` : "It does not listen yet, because you have not added a name. "}
+      <Link to={ROUTES.SETTINGS} className="link">
+        {names.length > 0 ? "Change the names" : "Add your name in Settings"}
+      </Link>
+    </>
+  );
+}
+
+export function TimeSection({ form, schedule, today, capabilities }) {
+  const { control, getValues, setValue, trigger, setFocus } = form;
   const type = useWatch({ control, name: "type" });
-  const repeatEnds = useWatch({ control, name: "repeatEnds" });
   const startDate = useWatch({ control, name: "startDate" });
   const startTime = useWatch({ control, name: "startTime" });
   const [duration, setDuration] = useState(() => durationOf(getValues()));
@@ -80,6 +124,7 @@ export function TimeSection({ form, schedule, today }) {
   const changeDuration = (length) => {
     setDuration(length);
     updateEnd(getValues("startTime"), length);
+    if (length === CUSTOM_DURATION) setFocus("endTime");
   };
   const startRightNow = () => {
     const times = rightNow(Date.now(), getValues("timezone"));
@@ -89,101 +134,71 @@ export function TimeSection({ form, schedule, today }) {
   };
 
   return (
-    <Card title="Date and time">
-      <div className="space-y-5">
-        {!schedule && <FormField control={control} name="type" as={RadioField} label="Schedule type" options={SCHEDULE_TYPES} onValueChange={() => recheck("startTime")} />}
-        {!schedule && (
+    <Card
+      dense
+      title="Date and time"
+      action={
+        !schedule && (
           <div className="flex flex-wrap items-center gap-3">
-            <Button size="sm" icon={Zap} onClick={startRightNow}>
+            <FormField control={control} name="type" as={ChipsField} label="Schedule type" hideLabel size="sm" options={SCHEDULE_TYPES} onValueChange={() => recheck("startTime")} />
+            <Button size="sm" icon={Zap} onClick={startRightNow} title="Today, starts in 2 minutes and ends 2 minutes later">
               Right now
             </Button>
-            <p className="text-[13px] text-ink-2">Today, starts in 2 minutes and ends 2 minutes later.</p>
           </div>
-        )}
+        )
+      }
+    >
+      <div className={COLUMNS}>
         {/* The start of a saved series is fixed. */}
         {!(schedule && isRecurring) && (
-          <div className="sm:max-w-60">
+          <FormField
+            control={control}
+            name="startDate"
+            as={DatePickerField}
+            label={isRecurring ? "Start date" : "Meeting date"}
+            min={today}
+            onValueChange={() => recheck("startTime", "untilDate")}
+          />
+        )}
+        <FormField control={control} name="startTime" as={TimePickerField} label="Start time" onValueChange={(start) => updateEnd(start, duration)} />
+        {capabilities.nameMentions.available && (
+          <FormField control={control} name="rejoinAfter" as={RejoinField} label="Join again after" />
+        )}
+        {/* Together, so the three fields share one row whatever is above them. */}
+        <div className={`${COLUMNS} md:col-span-3`}>
+          <FormField control={control} name="timezone" as={SelectField} label="Timezone" options={timezones} />
+          <FormField
+            control={control}
+            name="endTime"
+            as={EndTimeField}
+            label="End time"
+            startTime={startTime}
+            duration={duration}
+            onValueChange={(end) => setDuration(end ? durationOf(getValues()) : CUSTOM_DURATION)}
+          />
+          <ChipsField label="Length" name="duration" options={DURATIONS} value={duration} onChange={changeDuration} />
+        </div>
+        {isRecurring && (
+          <div className={`${COLUMNS} md:col-span-3`}>
+            <div className="min-w-0 md:col-span-2">
+              <FormField control={control} name="weekdays" as={WeekdayField} label="Repeat on" />
+            </div>
             <FormField
               control={control}
-              name="startDate"
+              name="untilDate"
               as={DatePickerField}
-              label={isRecurring ? "Start date" : "Meeting date"}
-              min={today}
-              onValueChange={() => recheck("startTime", "untilDate")}
-              hint={isRecurring ? "The first call is on the first chosen weekday from this date." : undefined}
+              label="Last date"
+              required={false}
+              min={startDate || today}
+              placeholderText="No end date"
+              onValueChange={(date) => setValue("repeatEnds", date ? "ON_DATE" : "NEVER", { shouldDirty: true })}
             />
           </div>
         )}
-        {isRecurring && <FormField control={control} name="weekdays" as={WeekdayField} label="Repeat on" />}
-        <div className="sm:max-w-60">
-          <FormField
-            control={control}
-            name="startTime"
-            as={TimePickerField}
-            label="Start time"
-            onValueChange={(start) => updateEnd(start, duration)}
-            hint="Choose it or type it, for example 12:07 PM."
-          />
-        </div>
-        <FormField
-          control={control}
-          name="endTime"
-          as={EndTimeField}
-          label="End time"
-          startTime={startTime}
-          duration={duration}
-          onDurationChange={changeDuration}
-        />
-        <FormField
-          control={control}
-          name="timezone"
-          as={SelectField}
-          label="Timezone"
-          options={timezones}
-          hint="The call keeps this local time, also when the clocks change."
-        />
-        {isRecurring && (
-          <>
-            <FormField control={control} name="repeatEnds" as={RadioField} label="Repeat until" options={REPEAT_ENDS} />
-            {repeatEnds === "ON_DATE" && (
-              <div className="sm:max-w-60">
-                <FormField control={control} name="untilDate" as={DatePickerField} label="Last date" min={startDate || today} hint="Calls on this date are included." />
-              </div>
-            )}
-            <FormField control={control} name="linkMode" as={RadioField} label="Meeting link of later dates" options={LINK_MODES} />
-          </>
-        )}
       </div>
-    </Card>
-  );
-}
-
-const RejoinField = (props) => <DurationField {...props} error={rejoinProblem(props.value)} />;
-
-export function NameSection({ form, capabilities }) {
-  const names = useSelector((state) => state.auth.user.mentionNames ?? []);
-  const { available, reason } = capabilities.nameMentions;
-  return (
-    <Card title="When somebody says your name" description="Shadow leaves the call, emails you and joins again later. It does this every time.">
-      {available ? (
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="rejoinAfter"
-            as={RejoinField}
-            label="Join again after"
-            hint="Leave both empty for 2 minutes. If the call ends first, Shadow does not join again."
-          />
-          <p className="text-[13px] text-ink-2">
-            {names.length > 0 ? `Shadow listens for: ${names.join(", ")}. ` : "Shadow does not listen yet, because you have not added a name. "}
-            <Link to={ROUTES.SETTINGS} className="link">
-              {names.length > 0 ? "Change the names" : "Add your name in Settings"}
-            </Link>
-          </p>
-        </div>
-      ) : (
-        <p className="text-ink-2">{reason}</p>
-      )}
+      <p className="mt-3 border-t border-border pt-2.5 text-[13px] text-ink-2">
+        <NameNote capability={capabilities.nameMentions} />
+      </p>
     </Card>
   );
 }
@@ -192,34 +207,33 @@ export function OptionsSection({ form, schedule, capabilities }) {
   const { control } = form;
   const media = (name) => ({ disabled: !capabilities[name].available, hint: capabilities[name].reason ?? "Off by default." });
   return (
-    <Card title="Media, summary and alerts">
-      <div className="-my-3 divide-y divide-border">
+    <Card dense title="Media, summary and alerts">
+      <div className="-my-2.5 divide-y divide-border">
         {/* The API cannot change these two later. */}
         {!schedule && (
           <>
-            <FormField control={control} name="microphone" as={SwitchField} label="Microphone" {...media("microphone")} />
-            <FormField control={control} name="camera" as={SwitchField} label="Camera" {...media("camera")} />
+            <FormField control={control} name="microphone" as={SwitchField} label="Microphone" dense {...media("microphone")} />
+            <FormField control={control} name="camera" as={SwitchField} label="Camera" dense {...media("camera")} />
           </>
         )}
         <FormField
           control={control}
           name="summaryEnabled"
           as={SwitchField}
+          dense
           label="Generate AI summary"
           // Can still be switched off when it is no longer available.
           disabled={!capabilities.summary.available && !schedule?.summaryEnabled}
-          hint={
-            capabilities.summary.reason ??
-            "After each call, its text is sent to an AI service (Groq), which writes a short summary. Only you can see it. No sound is sent or saved."
-          }
+          hint={capabilities.summary.reason ?? "The text of the call, never the sound, goes to an AI service (Groq)."}
         />
-        <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="Tell me when a call is completed" hint="In Shadow and by email." />
+        <FormField control={control} name="notifyOnCompletion" as={SwitchField} dense label="Tell me when a call is completed" hint="In Shadow and by email." />
         <FormField
           control={control}
           name="notifyOnFailure"
           as={SwitchField}
+          dense
           label="Tell me when a call fails"
-          hint="In Shadow and by email. Missing links and Bridge connection problems are always reported."
+          hint="In Shadow and by email. Connection problems are always reported."
         />
       </div>
     </Card>

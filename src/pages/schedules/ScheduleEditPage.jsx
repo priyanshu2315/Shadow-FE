@@ -25,7 +25,7 @@ import { notify } from "../../utils/notify.js";
 import { localDateOf } from "../../utils/time.js";
 import { editScheduleSchema } from "../../validation/scheduleSchema.js";
 import { ChangePreview } from "./PreviewPanel.jsx";
-import { MeetingSection, NameSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
+import { MeetingSection, OptionsSection, ScheduleLayout, TimeSection } from "./ScheduleFields.jsx";
 import { toChangePreviewBody, toFormValues } from "./scheduleForm.js";
 
 const ALL_FUTURE = { value: "", label: "All future calls" };
@@ -93,15 +93,17 @@ function EditForm({ schedule, config }) {
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
-      <div className="min-w-0 space-y-5">
-        {isSeries && <FirstChangedCall scheduleId={schedule.id} value={fromCallId} onChange={setFromCallId} />}
-        <MeetingSection form={form} schedule={schedule} linkExample={config.meetingLinkExamples[0]} />
-        <TimeSection form={form} schedule={schedule} today={today} />
-        <NameSection form={form} capabilities={config.capabilities} />
-        <OptionsSection form={form} schedule={schedule} capabilities={config.capabilities} />
-      </div>
-      <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
+    <ScheduleLayout
+      onSubmit={onSubmit}
+      inputs={
+        <>
+          {isSeries && <FirstChangedCall scheduleId={schedule.id} value={fromCallId} onChange={setFromCallId} />}
+          <MeetingSection form={form} schedule={schedule} linkExample={config.meetingLinkExamples[0]} />
+          <TimeSection form={form} schedule={schedule} today={today} capabilities={config.capabilities} />
+        </>
+      }
+      options={<OptionsSection form={form} schedule={schedule} capabilities={config.capabilities} />}
+      preview={
         <ChangePreview
           preview={preview}
           isReady={body !== null}
@@ -112,15 +114,19 @@ function EditForm({ schedule, config }) {
             setPolicyError(null);
           }}
         />
-        <FormError control={control} />
-        <div className="flex gap-2">
-          <Button type="submit" variant="primary" loading={formState.isSubmitting} disabled={body === null} className="flex-1">
-            Save changes
-          </Button>
-          <Button to={ROUTES.SCHEDULE(schedule.id)}>Cancel</Button>
-        </div>
-      </div>
-    </form>
+      }
+      actions={
+        <>
+          <FormError control={control} />
+          <div className="flex gap-2">
+            <Button type="submit" variant="primary" loading={formState.isSubmitting} disabled={body === null} className="flex-1">
+              Save changes
+            </Button>
+            <Button to={ROUTES.SCHEDULE(schedule.id)}>Cancel</Button>
+          </div>
+        </>
+      }
+    />
   );
 }
 

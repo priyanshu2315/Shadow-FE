@@ -1,9 +1,9 @@
 import { useId } from "react";
 
-export function SwitchField({ label, hint, error, value, onChange, onBlur, disabled = false, ref }) {
+export function SwitchField({ label, hint, error, value, onChange, onBlur, disabled = false, dense = false, ref }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4 py-3">
+    <div className={`flex items-start justify-between gap-4 ${dense ? "py-2.5" : "py-3"}`}>
       <div className="min-w-0">
         <span id={`${id}-label`} className={`font-medium ${disabled ? "text-ink-2" : ""}`}>
           {label}

@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { FileText } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { StatusBadge } from "../../components/badges/Badge.jsx";
@@ -13,6 +14,7 @@ import { CALL_STATUS, shownStatus, SUMMARY_STATUS } from "../../constants/badges
 import { ROUTES } from "../../constants/routes.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { fetchCall } from "../../redux/actions/callActions.js";
+import { createSummary } from "../../redux/actions/summaryActions.js";
 import { clearCurrentCall } from "../../redux/slices/callSlice.js";
 import { DASH, formatCallTime, formatDate, formatDuration, formatInstant } from "../../utils/format.js";
 import { CallActions } from "./CallActions.jsx";
@@ -58,6 +60,29 @@ function CallAlerts({ call }) {
   return null;
 }
 
+// For a call that ended without a summary. It is written from the text that is already saved.
+function CreateSummary({ call }) {
+  const dispatch = useDispatch();
+  const capability = useSelector((state) => state.bridge.config.data?.capabilities.summary);
+  const hasText = useSelector((state) => state.calls.transcript.data?.parts.length > 0);
+  const [isSending, setIsSending] = useState(false);
+  if (!capability || !hasText || !call.allowedActions.includes("CREATE_SUMMARY")) return null;
+
+  const send = async () => {
+    setIsSending(true);
+    await dispatch(createSummary(call.id));
+    setIsSending(false);
+  };
+  return (
+    <div className="mt-3">
+      <Button size="sm" icon={FileText} loading={isSending} disabled={!capability.available} onClick={send}>
+        Create summary
+      </Button>
+      <p className="mt-2 text-[13px] text-ink-2">{capability.reason ?? "The text of this call (never the sound) is sent to Groq, an AI service."}</p>
+    </div>
+  );
+}
+
 function SummaryCard({ call }) {
   const { status, reasonLabel } = call.summary;
   const texts = {
@@ -76,6 +101,7 @@ function SummaryCard({ call }) {
           View summary
         </Link>
       )}
+      <CreateSummary call={call} />
     </Card>
   );
 }

@@ -25,7 +25,7 @@ import { clockTimeOf, localDateOf } from "../../utils/time.js";
 import { problemsOf } from "../../validation/common.js";
 import { createScheduleSchema } from "../../validation/scheduleSchema.js";
 import { CreatePreview } from "./PreviewPanel.jsx";
-import { MeetingSection, NameSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
+import { MeetingSection, OptionsSection, ScheduleLayout, TimeSection } from "./ScheduleFields.jsx";
 import { copiedSchedule, emptySchedule, onlyAvailable, toCreateBody, toPreviewBody } from "./scheduleForm.js";
 
 function CreateForm({ initialValues, config, canCreate }) {
@@ -51,40 +51,44 @@ function CreateForm({ initialValues, config, canCreate }) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid items-start gap-5 lg:grid-cols-[1fr_22rem]">
-      <div className="min-w-0 space-y-5">
-        <MeetingSection form={form} linkExample={config.meetingLinkExamples[0]} />
-        <TimeSection form={form} today={today} />
-        <NameSection form={form} capabilities={config.capabilities} />
-        <OptionsSection form={form} capabilities={config.capabilities} />
-      </div>
-      <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
-        <CreatePreview preview={preview} isReady={previewBody !== null} />
-        <FormError control={control} />
-        {problems.length > 0 && (
-          <Alert kind="info" title="Complete these to create the scheduler">
-            <ul id="missing-fields" className="list-disc pl-4">
-              {problems.map(({ path, message }) => (
-                <li key={path}>{message}</li>
-              ))}
-            </ul>
-          </Alert>
-        )}
-        <div className="flex gap-2">
-          <Button
-            type="submit"
-            variant="primary"
-            loading={formState.isSubmitting}
-            disabled={!canCreate || problems.length > 0}
-            aria-describedby={problems.length > 0 ? "missing-fields" : undefined}
-            className="flex-1"
-          >
-            Create Scheduler
-          </Button>
-          <Button to={ROUTES.SCHEDULES}>Cancel</Button>
-        </div>
-      </div>
-    </form>
+    <ScheduleLayout
+      onSubmit={onSubmit}
+      inputs={
+        <>
+          <MeetingSection form={form} linkExample={config.meetingLinkExamples[0]} />
+          <TimeSection form={form} today={today} capabilities={config.capabilities} />
+        </>
+      }
+      options={<OptionsSection form={form} capabilities={config.capabilities} />}
+      preview={<CreatePreview preview={preview} isReady={previewBody !== null} />}
+      actions={
+        <>
+          <FormError control={control} />
+          {problems.length > 0 && (
+            <Alert kind="info" title="Complete these to create the scheduler">
+              <ul id="missing-fields" className="list-disc pl-4">
+                {problems.map(({ path, message }) => (
+                  <li key={path}>{message}</li>
+                ))}
+              </ul>
+            </Alert>
+          )}
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              variant="primary"
+              loading={formState.isSubmitting}
+              disabled={!canCreate || problems.length > 0}
+              aria-describedby={problems.length > 0 ? "missing-fields" : undefined}
+              className="flex-1"
+            >
+              Create Scheduler
+            </Button>
+            <Button to={ROUTES.SCHEDULES}>Cancel</Button>
+          </div>
+        </>
+      }
+    />
   );
 }
 
@@ -124,11 +128,8 @@ export default function ScheduleCreatePage() {
     <>
       <PageHead
         title={duplicateId ? "Duplicate Scheduler" : "Create Scheduler"}
-        description={
-          duplicateId
-            ? "The settings are copied. Choose a new date and paste the meeting link again."
-            : "One call or a repeating series. Shadow joins at the start time. Its server must be running then."
-        }
+        dense
+        description={duplicateId && "The settings are copied. Choose a new date and paste the meeting link again."}
       />
       <div className="space-y-5">
         <BridgeNotice />

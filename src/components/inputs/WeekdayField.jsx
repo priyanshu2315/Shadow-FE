@@ -1,6 +1,5 @@
 import { useId } from "react";
 import { WEEKDAYS } from "../../constants/options.js";
-import { Button } from "../buttons/Button.jsx";
 import { FieldError } from "./Field.jsx";
 
 const SHORTCUTS = [
@@ -15,9 +14,20 @@ export function WeekdayField({ label, value, onChange, onBlur, error, ref }) {
     onChange(value.includes(day) ? value.filter((item) => item !== day) : [...value, day].sort((a, b) => a - b));
 
   return (
-    <fieldset className="min-w-0" aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="mb-1.5 font-medium">{label}</legend>
-      <div className="grid grid-cols-7 gap-1.5 sm:max-w-md">
+    <div role="group" className="min-w-0" aria-labelledby={`${id}-label`} aria-describedby={error ? `${id}-error` : undefined}>
+      <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
+        <span id={`${id}-label`} className="font-medium">
+          {label}
+        </span>
+        <span className="flex gap-3">
+          {SHORTCUTS.map((shortcut) => (
+            <button key={shortcut.label} type="button" onClick={() => onChange(shortcut.days)} className="link text-[13px]">
+              {shortcut.label}
+            </button>
+          ))}
+        </span>
+      </div>
+      <div className="grid grid-cols-7 gap-1.5">
         {WEEKDAYS.map((day, index) => {
           const isSelected = value.includes(day.value);
           return (
@@ -36,14 +46,7 @@ export function WeekdayField({ label, value, onChange, onBlur, error, ref }) {
           );
         })}
       </div>
-      <div className="mt-2 flex gap-2">
-        {SHORTCUTS.map((shortcut) => (
-          <Button key={shortcut.label} size="sm" onClick={() => onChange(shortcut.days)}>
-            {shortcut.label}
-          </Button>
-        ))}
-      </div>
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
-    </fieldset>
+    </div>
   );
 }

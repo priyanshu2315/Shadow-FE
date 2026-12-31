@@ -10,7 +10,7 @@ import {
   updateSchedule,
 } from "../actions/scheduleActions.js";
 import { sendCallEvent } from "../actions/simulationActions.js";
-import { deleteSummary, retrySummary } from "../actions/summaryActions.js";
+import { createSummary, deleteSummary, retrySummary } from "../actions/summaryActions.js";
 
 const MUTATIONS = [
   saveConnection,
@@ -27,6 +27,7 @@ const MUTATIONS = [
   leaveCall,
   deleteCall,
   sendCallEvent,
+  createSummary,
   retrySummary,
   deleteSummary,
 ];

@@ -15,6 +15,7 @@ const format = (value) => (isLocalDate(value) ? value.split("-").reverse().join(
 // Value: "YYYY-MM-DD". Shown and typed as DD/MM/YYYY.
 export const DatePickerField = ({ min, ...props }) => (
   <PickerField
+    placeholderText="DD/MM/YYYY"
     {...props}
     icon={CalendarDays}
     format={format}
@@ -22,7 +23,6 @@ export const DatePickerField = ({ min, ...props }) => (
     toDate={toDate}
     fromDate={fromDate}
     minDate={toDate(min) ?? undefined}
-    placeholderText="DD/MM/YYYY"
     dateFormat="dd/MM/yyyy"
     calendarStartDay={1}
   />

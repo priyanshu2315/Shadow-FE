@@ -8,7 +8,7 @@ export function DurationField({ label, hint, error, value, onChange, onBlur, nam
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
   const box = (part, text, inputRef) => (
-    <label className="flex items-center gap-2">
+    <label className="flex items-center gap-1.5">
       <input
         ref={inputRef}
         name={`${name}.${part}`}
@@ -20,7 +20,7 @@ export function DurationField({ label, hint, error, value, onChange, onBlur, nam
         onBlur={onBlur}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="control w-20 text-right"
+        className="control !w-14 text-right"
       />
       {text}
     </label>
@@ -28,9 +28,9 @@ export function DurationField({ label, hint, error, value, onChange, onBlur, nam
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1.5 font-medium">{label}</legend>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
-        {box("minutes", "minutes", ref)}
-        {box("seconds", "seconds")}
+      <div className="flex flex-wrap gap-x-3 gap-y-2">
+        {box("minutes", "min", ref)}
+        {box("seconds", "sec")}
       </div>
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-ink-2">

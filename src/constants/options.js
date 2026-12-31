@@ -23,22 +23,8 @@ export const DURATIONS = [
 ];
 
 export const LINK_MODES = [
-  {
-    value: "SAME_LINK",
-    label: "Same link every time",
-    description: "All dates use this link. You can still set another link for a single date.",
-  },
-  {
-    value: "NEW_LINK_EACH_CALL",
-    label: "New link for each call",
-    description:
-      "The link is used for the first date only. Add a link to every later date. We remind you 24 hours before, and a call without a link is skipped.",
-  },
-];
-
-export const REPEAT_ENDS = [
-  { value: "NEVER", label: "No end date" },
-  { value: "ON_DATE", label: "Until a date" },
+  { value: "SAME_LINK", label: "Same link every time" },
+  { value: "NEW_LINK_EACH_CALL", label: "New link for each call" },
 ];
 
 export const OVERRIDE_POLICIES = [
