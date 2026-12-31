@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../../components/badges/Badge.jsx";
-import { CALL_STATUS, SUMMARY_STATUS } from "../../constants/badges.js";
+import { SUMMARY_STATUS } from "../../constants/badges.js";
 import { ROUTES } from "../../constants/routes.js";
 import { DASH, formatCallTime, formatDate, formatDuration, formatInstantTime } from "../../utils/format.js";
 import { CallActions } from "./CallActions.jsx";
+import { CallStatusBadge } from "./CallStatusBadge.jsx";
 
 // Columns of the call lists. Every time is shown in the timezone of the meeting.
 
@@ -31,7 +32,7 @@ const time = { key: "time", header: "Scheduled", mono: true, render: formatCallT
 const status = {
   key: "status",
   header: "Status",
-  render: (call) => <StatusBadge map={CALL_STATUS} status={call.status} />,
+  render: (call) => <CallStatusBadge call={call} />,
 };
 const joined = { key: "joined", header: "Joined", mono: true, render: (call) => formatInstantTime(call.joinedAt, call.timezone) };
 const left = { key: "left", header: "Left", mono: true, render: (call) => formatInstantTime(call.leftAt, call.timezone) };
@@ -42,7 +43,7 @@ const result = {
   wide: true,
   render: (call) => (
     <div className="flex flex-wrap items-center gap-2">
-      <StatusBadge map={CALL_STATUS} status={call.status} />
+      <CallStatusBadge call={call} />
       {call.reasonLabel && <span className="text-[13px] text-ink-2">{call.reasonLabel}</span>}
     </div>
   ),

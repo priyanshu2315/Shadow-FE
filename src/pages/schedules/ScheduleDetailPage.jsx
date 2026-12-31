@@ -27,6 +27,7 @@ import { fetchCalls } from "../../redux/actions/callActions.js";
 import { deleteScheduleHistory, fetchSchedule } from "../../redux/actions/scheduleActions.js";
 import { clearCalls } from "../../redux/slices/callSlice.js";
 import { clearCurrentSchedule } from "../../redux/slices/scheduleSlice.js";
+import { toDuration } from "../../utils/rejoin.js";
 import { DASH, formatCallTime, formatDate, formatTimeRange, plural } from "../../utils/format.js";
 import { notify } from "../../utils/notify.js";
 import { ActiveCallActions } from "../calls/ActiveCallActions.jsx";
@@ -43,6 +44,10 @@ const TABS = [
 ];
 
 const UPCOMING_TABLE = { sortOrder: "asc" };
+const rejoinText = (seconds) => {
+  const { minutes, seconds: rest } = toDuration(seconds);
+  return `${minutes} min ${rest} sec`;
+};
 const onOff = (value) => (value ? "On" : "Off");
 
 function OverviewTab({ schedule }) {
@@ -159,6 +164,7 @@ function SettingsTab({ schedule }) {
           { label: "Microphone", value: onOff(schedule.microphone) },
           { label: "Camera", value: onOff(schedule.camera) },
           { label: "AI summary", value: onOff(schedule.summaryEnabled) },
+          { label: "Joins again after your name is said", value: rejoinText(schedule.rejoinAfterSeconds) },
           { label: "Alert when completed", value: onOff(schedule.notifyOnCompletion) },
           { label: "Alert when failed", value: onOff(schedule.notifyOnFailure) },
         ]}

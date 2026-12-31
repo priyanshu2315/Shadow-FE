@@ -25,8 +25,8 @@ import { clockTimeOf, localDateOf } from "../../utils/time.js";
 import { problemsOf } from "../../validation/common.js";
 import { createScheduleSchema } from "../../validation/scheduleSchema.js";
 import { CreatePreview } from "./PreviewPanel.jsx";
-import { MeetingSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
-import { emptySchedule, onlyAvailable, toCreateBody, toPreviewBody } from "./scheduleForm.js";
+import { MeetingSection, NameSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
+import { copiedSchedule, emptySchedule, onlyAvailable, toCreateBody, toPreviewBody } from "./scheduleForm.js";
 
 function CreateForm({ initialValues, config, canCreate }) {
   const navigate = useNavigate();
@@ -55,6 +55,7 @@ function CreateForm({ initialValues, config, canCreate }) {
       <div className="min-w-0 space-y-5">
         <MeetingSection form={form} linkExample={config.meetingLinkExamples[0]} />
         <TimeSection form={form} today={today} />
+        <NameSection form={form} capabilities={config.capabilities} />
         <OptionsSection form={form} capabilities={config.capabilities} />
       </div>
       <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
@@ -100,7 +101,7 @@ export default function ScheduleCreatePage() {
   const isReady = Boolean(config.data && connection.data && (!duplicateId || (duplicate.data && !duplicate.loading)));
   const formKey = duplicateId ?? "new";
   if (isReady && initialValues?.key !== formKey) {
-    const values = { ...emptySchedule(user), ...(duplicateId && duplicate.data) };
+    const values = { ...emptySchedule(user), ...(duplicateId && copiedSchedule(duplicate.data)) };
     setInitialValues({ key: formKey, values: onlyAvailable(values, config.data.capabilities) });
   }
 

@@ -1,7 +1,12 @@
+import { Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useWatch } from "react-hook-form";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { Button } from "../../components/buttons/Button.jsx";
 import { FormField } from "../../components/forms/FormField.jsx";
 import { DatePickerField } from "../../components/inputs/DatePickerField.jsx";
+import { DurationField } from "../../components/inputs/DurationField.jsx";
 import { RadioField } from "../../components/inputs/RadioField.jsx";
 import { SelectField } from "../../components/inputs/SelectField.jsx";
 import { SwitchField } from "../../components/inputs/SwitchField.jsx";
@@ -10,9 +15,11 @@ import { TimePickerField } from "../../components/inputs/TimePickerField.jsx";
 import { WeekdayField } from "../../components/inputs/WeekdayField.jsx";
 import { Card } from "../../components/layout/Card.jsx";
 import { CUSTOM_DURATION, LINK_MODES, REPEAT_ENDS, SCHEDULE_TYPES, timezoneOptions } from "../../constants/options.js";
+import { ROUTES } from "../../constants/routes.js";
+import { rejoinProblem } from "../../utils/rejoin.js";
 import { addMinutes, isClockTime } from "../../utils/time.js";
 import { EndTimeField } from "./EndTimeField.jsx";
-import { durationOf } from "./scheduleForm.js";
+import { durationOf, rightNow } from "./scheduleForm.js";
 
 // The sections of the schedule form. Create and edit use the same ones; `schedule` is set only
 // while editing.
@@ -74,11 +81,25 @@ export function TimeSection({ form, schedule, today }) {
     setDuration(length);
     updateEnd(getValues("startTime"), length);
   };
+  const startRightNow = () => {
+    const times = rightNow(Date.now(), getValues("timezone"));
+    setDuration(CUSTOM_DURATION);
+    for (const [name, value] of Object.entries(times)) setValue(name, value, { shouldDirty: true });
+    trigger(Object.keys(times));
+  };
 
   return (
     <Card title="Date and time">
       <div className="space-y-5">
         {!schedule && <FormField control={control} name="type" as={RadioField} label="Schedule type" options={SCHEDULE_TYPES} onValueChange={() => recheck("startTime")} />}
+        {!schedule && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="sm" icon={Zap} onClick={startRightNow}>
+              Right now
+            </Button>
+            <p className="text-[13px] text-ink-2">Today, starts in 2 minutes and ends 2 minutes later.</p>
+          </div>
+        )}
         {/* The start of a saved series is fixed. */}
         {!(schedule && isRecurring) && (
           <div className="sm:max-w-60">
@@ -137,6 +158,36 @@ export function TimeSection({ form, schedule, today }) {
   );
 }
 
+const RejoinField = (props) => <DurationField {...props} error={rejoinProblem(props.value)} />;
+
+export function NameSection({ form, capabilities }) {
+  const names = useSelector((state) => state.auth.user.mentionNames ?? []);
+  const { available, reason } = capabilities.nameMentions;
+  return (
+    <Card title="When somebody says your name" description="Shadow leaves the call, emails you and joins again later. It does this every time.">
+      {available ? (
+        <div className="space-y-4">
+          <FormField
+            control={form.control}
+            name="rejoinAfter"
+            as={RejoinField}
+            label="Join again after"
+            hint="Leave both empty for 2 minutes. If the call ends first, Shadow does not join again."
+          />
+          <p className="text-[13px] text-ink-2">
+            {names.length > 0 ? `Shadow listens for: ${names.join(", ")}. ` : "Shadow does not listen yet, because you have not added a name. "}
+            <Link to={ROUTES.SETTINGS} className="link">
+              {names.length > 0 ? "Change the names" : "Add your name in Settings"}
+            </Link>
+          </p>
+        </div>
+      ) : (
+        <p className="text-ink-2">{reason}</p>
+      )}
+    </Card>
+  );
+}
+
 export function OptionsSection({ form, schedule, capabilities }) {
   const { control } = form;
   const media = (name) => ({ disabled: !capabilities[name].available, hint: capabilities[name].reason ?? "Off by default." });
@@ -162,13 +213,13 @@ export function OptionsSection({ form, schedule, capabilities }) {
             "After each call, its permitted captions are turned into a short summary. Only you can see it. No audio is recorded."
           }
         />
-        <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="Tell me when a call is completed" />
+        <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="Tell me when a call is completed" hint="In Shadow and by email." />
         <FormField
           control={control}
           name="notifyOnFailure"
           as={SwitchField}
           label="Tell me when a call fails"
-          hint="Missing links and Bridge connection problems are always reported."
+          hint="In Shadow and by email. Missing links and Bridge connection problems are always reported."
         />
       </div>
     </Card>

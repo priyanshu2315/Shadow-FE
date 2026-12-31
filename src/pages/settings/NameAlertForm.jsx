@@ -46,7 +46,7 @@ export function NameAlertForm({ user, unavailableReason }) {
     },
   });
   return (
-    <Card title="Name alerts" description="Shadow tells you when somebody seems to say your name in a call it attends.">
+    <Card title="Name alerts" description="When somebody says your name, Shadow leaves the call without asking and emails you. It does this every time. Each schedule has its own time until Shadow joins again.">
       {unavailableReason ? (
         <p className="text-ink-2">{unavailableReason}</p>
       ) : (

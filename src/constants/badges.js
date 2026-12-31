@@ -11,13 +11,18 @@ export const CALL_STATUS = {
   SCHEDULED: { label: "Scheduled", variant: "blue" },
   JOINING: { label: "Joining", variant: "teal" },
   WAITING_FOR_HOST: { label: "Waiting for host", variant: "purple" },
-  IN_PROGRESS: { label: "In progress", variant: "green" },
+  IN_PROGRESS: { label: "Joined", variant: "green" },
   RECONNECTING: { label: "Reconnecting", variant: "amber" },
+  // Not a status of the API: RECONNECTING after somebody said the name of the user.
+  AWAY: { label: "Left, name heard", variant: "amber" },
   COMPLETED: { label: "Completed", variant: "green" },
   SKIPPED: { label: "Skipped", variant: "gray" },
   FAILED: { label: "Failed", variant: "red" },
   CANCELLED: { label: "Cancelled", variant: "gray" },
 };
+
+// After a mention the API keeps the call open, because Shadow comes back.
+export const shownStatus = ({ status, reason }) => (status === "RECONNECTING" && reason === "NAME_MENTIONED" ? "AWAY" : status);
 
 export const SUMMARY_STATUS = {
   OFF: { label: "Off", variant: "gray" },

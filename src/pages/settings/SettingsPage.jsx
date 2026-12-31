@@ -76,8 +76,8 @@ function NotificationForm({ user }) {
     <Card title="Notifications" description="These are the defaults for new schedules. Existing schedules keep their own.">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <div className="-mt-3 divide-y divide-border">
-          <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="When a call is completed" />
-          <FormField control={control} name="notifyOnFailure" as={SwitchField} label="When a call fails" />
+          <FormField control={control} name="notifyOnCompletion" as={SwitchField} label="When a call is completed" hint="In Shadow and by email." />
+          <FormField control={control} name="notifyOnFailure" as={SwitchField} label="When a call fails" hint="In Shadow and by email." />
           {capabilities && !capabilities.mobileAlerts.available && (
             <SwitchField label="Alerts on my phone" hint={capabilities.mobileAlerts.reason} value={false} onChange={nothing} disabled />
           )}

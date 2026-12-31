@@ -2,7 +2,6 @@ import { CalendarPlus } from "lucide-react";
 import { useCallback } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
-import { StatusBadge } from "../../components/badges/Badge.jsx";
 import { Button } from "../../components/buttons/Button.jsx";
 import { EmptyState } from "../../components/feedback/EmptyState.jsx";
 import { FilterSelect } from "../../components/inputs/FilterSelect.jsx";
@@ -10,7 +9,6 @@ import { SearchInput } from "../../components/inputs/SearchInput.jsx";
 import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
 import { ResourceList } from "../../components/tables/ResourceList.jsx";
-import { SCHEDULE_STATUS } from "../../constants/badges.js";
 import { SCHEDULE_STATUS_OPTIONS } from "../../constants/options.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useActiveCalls } from "../../hooks/useActiveCalls.js";
@@ -19,6 +17,7 @@ import { fetchSchedules } from "../../redux/actions/scheduleActions.js";
 import { clearSchedules } from "../../redux/slices/scheduleSlice.js";
 import { DASH, formatCallTime, formatDate } from "../../utils/format.js";
 import { ActiveCallActions } from "../calls/ActiveCallActions.jsx";
+import { ScheduleStatusBadge } from "../calls/CallStatusBadge.jsx";
 import { ScheduleActions } from "./ScheduleActions.jsx";
 import { WarningBadges } from "./ScheduleWarnings.jsx";
 
@@ -48,8 +47,8 @@ const COLUMNS = [
     header: "Status",
     sortKey: "status",
     render: (schedule) => (
-      <div className="flex flex-wrap gap-1.5">
-        <StatusBadge map={SCHEDULE_STATUS} status={schedule.status} />
+      <div className="flex flex-wrap items-center gap-1.5">
+        <ScheduleStatusBadge schedule={schedule} />
         <WarningBadges schedule={schedule} />
       </div>
     ),

@@ -11,7 +11,7 @@ import { BridgeNotice } from "../../components/layout/BridgeNotice.jsx";
 import { Card } from "../../components/layout/Card.jsx";
 import { KpiCard, KpiGrid } from "../../components/layout/KpiCard.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
-import { CALL_STATUS, CONNECTION_STATUS } from "../../constants/badges.js";
+import { CONNECTION_STATUS } from "../../constants/badges.js";
 import { attentionMessage } from "../../constants/bridge.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.js";
@@ -19,6 +19,7 @@ import { useFetch } from "../../hooks/useFetch.js";
 import { fetchDashboard } from "../../redux/actions/dashboardActions.js";
 import { formatCallTime, formatDate, formatInstant } from "../../utils/format.js";
 import { CallActions } from "../calls/CallActions.jsx";
+import { CallStatusBadge } from "../calls/CallStatusBadge.jsx";
 
 // There is no live event when the background service stops, so ask again from time to time.
 const RELOAD_EVERY_MS = 60_000;
@@ -65,7 +66,7 @@ function ConnectionCard({ connection, timezone }) {
 
 function NextCallCard({ call }) {
   return (
-    <Card title="Next call" action={call && <StatusBadge map={CALL_STATUS} status={call.status} />}>
+    <Card title="Next call" action={call && <CallStatusBadge call={call} />}>
       {call ? (
         <>
           <Link to={ROUTES.CALL(call.id)} className="font-display text-lg font-semibold hover:text-blue">
@@ -108,7 +109,7 @@ function Dashboard({ data, timezone }) {
         <ListCard title="Running now" items={data.activeCalls}>
           {(call) => (
             <CallRow key={call.id} call={call}>
-              <StatusBadge map={CALL_STATUS} status={call.status} />
+              <CallStatusBadge call={call} />
               <CallActions call={call} size="sm" compact />
             </CallRow>
           )}
@@ -123,7 +124,7 @@ function Dashboard({ data, timezone }) {
             <ListCard title="Today's calls" items={data.todaysCalls} empty="No calls today.">
               {(call) => (
                 <CallRow key={call.id} call={call} detail={formatCallTime(call)}>
-                  <StatusBadge map={CALL_STATUS} status={call.status} />
+                  <CallStatusBadge call={call} />
                 </CallRow>
               )}
             </ListCard>

@@ -9,13 +9,14 @@ import { PageSkeleton } from "../../components/feedback/Skeleton.jsx";
 import { Card } from "../../components/layout/Card.jsx";
 import { DetailList } from "../../components/layout/DetailList.jsx";
 import { PageHead } from "../../components/layout/PageHead.jsx";
-import { CALL_STATUS, SUMMARY_STATUS } from "../../constants/badges.js";
+import { CALL_STATUS, shownStatus, SUMMARY_STATUS } from "../../constants/badges.js";
 import { ROUTES } from "../../constants/routes.js";
 import { useFetch } from "../../hooks/useFetch.js";
 import { fetchCall } from "../../redux/actions/callActions.js";
 import { clearCurrentCall } from "../../redux/slices/callSlice.js";
 import { DASH, formatCallTime, formatDate, formatDuration, formatInstant } from "../../utils/format.js";
 import { CallActions } from "./CallActions.jsx";
+import { CallStatusBadge } from "./CallStatusBadge.jsx";
 
 const ACTIVITY = { CALL_EDITED: "Call edited", CALL_SKIPPED: "Call skipped", CALL_LEFT: "Assistant left on request" };
 const BRIDGE_PROBLEMS = ["LOGIN_EXPIRED", "VERIFICATION_REQUIRED", "INVALID_CREDENTIALS", "BRIDGE_NOT_CONNECTED"];
@@ -111,7 +112,7 @@ function CallDetail({ id }) {
     <>
       <PageHead
         title={call.meetingName}
-        badge={<StatusBadge map={CALL_STATUS} status={call.status} />}
+        badge={<CallStatusBadge call={call} />}
         description={`${formatDate(call.localDate)}, ${formatCallTime(call)}`}
         actions={
           <CallActions
@@ -128,12 +129,13 @@ function CallDetail({ id }) {
           <Card title="Call">
             <DetailList
               items={[
-                { label: "Result", value: call.reasonLabel ?? CALL_STATUS[call.status].label },
+                { label: "Result", value: call.reasonLabel ?? CALL_STATUS[shownStatus(call)].label },
                 { label: "Assistant connected", value: formatDuration(call.connectedSeconds) },
                 { label: "Planned start", value: instant(call.startAt) },
                 { label: "Planned end", value: instant(call.endAt) },
                 { label: "Joined", value: instant(call.joinedAt) },
                 { label: "Left", value: instant(call.leftAt) },
+                call.rejoinAt && { label: "Joins again", value: instant(call.rejoinAt) },
                 { label: "Reconnect attempts", value: call.reconnectAttempts },
                 { label: "Meeting link", value: call.maskedLink ? <span className="mono">{call.maskedLink}</span> : DASH },
                 { label: "Microphone", value: call.microphone ? "On" : "Off" },

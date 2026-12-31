@@ -1,7 +1,8 @@
 // Translates between the values of the form and the bodies of the API.
 
 import { CUSTOM_DURATION, DURATIONS } from "../../constants/options.js";
-import { addMinutes, isClockTime, isLocalDate } from "../../utils/time.js";
+import { rejoinProblem, toDuration, toSeconds } from "../../utils/rejoin.js";
+import { addMinutes, clockTimeOf, isClockTime, isLocalDate, localDateOf } from "../../utils/time.js";
 import { isHttpsLink } from "../../validation/common.js";
 
 const SUGGESTED_MINUTES = 30;
@@ -11,6 +12,15 @@ export function durationOf({ startTime, endTime }) {
   if (!endTime) return SUGGESTED_MINUTES;
   const fits = ({ value }) => value !== CUSTOM_DURATION && isClockTime(startTime) && addMinutes(startTime, value) === endTime;
   return DURATIONS.find(fits)?.value ?? CUSTOM_DURATION;
+}
+
+const RIGHT_NOW_MINUTES = 2;
+
+// A short call that starts in a moment. Just before midnight there is no end on the same day.
+export function rightNow(now, timezone) {
+  const start = now + RIGHT_NOW_MINUTES * 60_000;
+  const startTime = clockTimeOf(start, timezone);
+  return { startDate: localDateOf(start, timezone), startTime, endTime: addMinutes(startTime, RIGHT_NOW_MINUTES) ?? "" };
 }
 
 export const emptySchedule = (user) => ({
@@ -30,7 +40,11 @@ export const emptySchedule = (user) => ({
   summaryEnabled: false,
   notifyOnCompletion: user.notifyOnCompletion,
   notifyOnFailure: user.notifyOnFailure,
+  rejoinAfter: toDuration(),
 });
+
+// The answer of GET /schedules/:id/duplicate as form values.
+export const copiedSchedule = ({ rejoinAfterSeconds, ...values }) => ({ ...values, rejoinAfter: toDuration(rejoinAfterSeconds) });
 
 // Switches off what the server cannot do. A copied schedule may still ask for it, and the field is locked.
 export const onlyAvailable = (values, { microphone, camera, summary }) => ({
@@ -58,6 +72,7 @@ export const toFormValues = (schedule) => ({
   summaryEnabled: schedule.summaryEnabled,
   notifyOnCompletion: schedule.notifyOnCompletion,
   notifyOnFailure: schedule.notifyOnFailure,
+  rejoinAfter: toDuration(schedule.rejoinAfterSeconds),
 });
 
 const untilDateOf = (values) => (values.repeatEnds === "ON_DATE" ? values.untilDate : null);
@@ -100,6 +115,7 @@ export const toCreateBody = (values, requestId) => ({
   summaryEnabled: values.summaryEnabled,
   notifyOnCompletion: values.notifyOnCompletion,
   notifyOnFailure: values.notifyOnFailure,
+  rejoinAfterSeconds: toSeconds(values.rejoinAfter),
 });
 
 const SHARED = ["startTime", "endTime", "timezone", "summaryEnabled", "notifyOnCompletion", "notifyOnFailure"];
@@ -112,6 +128,7 @@ export function toChanges(schedule, values) {
   };
   compare("meetingName", values.meetingName.trim());
   for (const key of SHARED) compare(key, values[key]);
+  compare("rejoinAfterSeconds", toSeconds(values.rejoinAfter));
 
   if (schedule.type === "ONE_TIME") {
     compare("startDate", values.startDate);
@@ -130,7 +147,7 @@ export function toChanges(schedule, values) {
 
 // Body of the change preview, or null while there is nothing (complete) to preview.
 export function toChangePreviewBody(schedule, values, { fromCallId, overridePolicy }) {
-  if (!hasRule(values) || !values.meetingName.trim()) return null;
+  if (!hasRule(values) || !values.meetingName.trim() || rejoinProblem(values.rejoinAfter)) return null;
   const changes = toChanges(schedule, values);
   if (Object.keys(changes).length === 0) return null;
   return { ...changes, ...(fromCallId && { fromCallId }), ...(overridePolicy && { overridePolicy }) };

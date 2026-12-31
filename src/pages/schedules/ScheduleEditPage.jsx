@@ -25,7 +25,7 @@ import { notify } from "../../utils/notify.js";
 import { localDateOf } from "../../utils/time.js";
 import { editScheduleSchema } from "../../validation/scheduleSchema.js";
 import { ChangePreview } from "./PreviewPanel.jsx";
-import { MeetingSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
+import { MeetingSection, NameSection, OptionsSection, TimeSection } from "./ScheduleFields.jsx";
 import { toChangePreviewBody, toFormValues } from "./scheduleForm.js";
 
 const ALL_FUTURE = { value: "", label: "All future calls" };
@@ -98,6 +98,7 @@ function EditForm({ schedule, config }) {
         {isSeries && <FirstChangedCall scheduleId={schedule.id} value={fromCallId} onChange={setFromCallId} />}
         <MeetingSection form={form} schedule={schedule} linkExample={config.meetingLinkExamples[0]} />
         <TimeSection form={form} schedule={schedule} today={today} />
+        <NameSection form={form} capabilities={config.capabilities} />
         <OptionsSection form={form} schedule={schedule} capabilities={config.capabilities} />
       </div>
       <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">

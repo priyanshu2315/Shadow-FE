@@ -106,6 +106,8 @@ NEEDS_LINK ──link added──> SCHEDULED ──start time──> JOINING ─
      └── SKIPPED / CANCELLED ──┘
 ```
 
+After somebody said the name of the user, the call is `RECONNECTING` with the reason `NAME_MENTIONED` while Shadow is away. `rejoinAt` says when it comes back, or is `null` when the call ends first. `LEAVE` is still allowed and keeps Shadow out.
+
 A call can also be `FAILED` directly at its start time, for example when Bridge is not connected.
 
 "Connected" describes the assistant's connection. Do not present it as proof that the user attended.
@@ -182,7 +184,7 @@ There is no refresh token. When the session expires, requests return 401.
 
 `timezone` and the two notification settings are defaults for **new** schedules. Existing schedules keep their own values. The email address cannot be changed.
 
-`mentionNames`: up to 5 names or spellings, Latin letters, each with 3 letters or more. Live calls that start afterwards listen for them and send a `NAME_MENTIONED` notification. An empty list switches this off. `mentionEmail` (default `true`): also send an email at once. Offer it only when `capabilities.nameMentions.available` is true in `GET /bridge/config`.
+`mentionNames`: up to 5 names or spellings, Latin letters, each with 3 letters or more. Live calls that start afterwards listen for them. Each time somebody says one, Shadow leaves without asking, sends a `NAME_MENTIONED` notification and joins again after the `rejoinAfterSeconds` of the schedule. An empty list switches this off. `mentionEmail` (default `true`): also send an email at once. Offer it only when `capabilities.nameMentions.available` is true in `GET /bridge/config`.
 
 ---
 
@@ -315,6 +317,7 @@ A **schedule** is the plan. A **call** is one date of it. One weekday series is 
   "summaryEnabled": true,
   "notifyOnCompletion": true,
   "notifyOnFailure": true,
+  "rejoinAfterSeconds": 120,
   "status": "SCHEDULED",
   "pauseReason": null,
   "nextCall": { },
@@ -407,7 +410,8 @@ Saves nothing. `meetingUrl` is optional here.
   "camera": false,
   "summaryEnabled": true,
   "notifyOnCompletion": true,
-  "notifyOnFailure": true
+  "notifyOnFailure": true,
+  "rejoinAfterSeconds": 120
 }
 ```
 
@@ -422,7 +426,8 @@ Saves nothing. `meetingUrl` is optional here.
 | `untilDate` | Recurring only. Last date, included. `null` = no end |
 | `linkMode` | `SAME_LINK` (default) or `NEW_LINK_EACH_CALL`. Ignored for one-time calls |
 | `microphone`, `camera`, `summaryEnabled` | Optional, default `false` |
-| `notifyOnCompletion`, `notifyOnFailure` | Optional, default from the user settings |
+| `notifyOnCompletion`, `notifyOnFailure` | Optional, default from the user settings. In live mode each alert is also sent by email. Not after “Leave now” |
+| `rejoinAfterSeconds` | Optional, 10 to 7200, default 120. How long Shadow stays away after it heard the name of the user |
 
 **201** schedule object, or **200** with the existing schedule when the `requestId` was already used.
 
@@ -450,7 +455,8 @@ Values for a new, unsaved form. There is no date and no link on purpose: the use
     "camera": false,
     "summaryEnabled": false,
     "notifyOnCompletion": true,
-    "notifyOnFailure": true
+    "notifyOnFailure": true,
+    "rejoinAfterSeconds": 120
   }
 }
 ```
@@ -471,7 +477,7 @@ Same body for both. Send only what changes. Past and running calls never change.
 | Field | Rule |
 |---|---|
 | `fromCallId` | Optional. First call to change. Without it, all future calls change |
-| `meetingName`, `startTime`, `endTime`, `timezone`, `weekdays`, `untilDate`, `linkMode`, `meetingUrl`, `summaryEnabled`, `notifyOnCompletion`, `notifyOnFailure` | Optional. `notifyOnCompletion` and `notifyOnFailure` always apply to the whole schedule |
+| `meetingName`, `startTime`, `endTime`, `timezone`, `weekdays`, `untilDate`, `linkMode`, `meetingUrl`, `summaryEnabled`, `notifyOnCompletion`, `notifyOnFailure`, `rejoinAfterSeconds` | Optional. The last three always apply to the whole schedule |
 | `startDate` | One-time schedules only |
 | `overridePolicy` | `KEEP` or `REPLACE`. Needed when the preview has `overriddenCalls` |
 
@@ -543,6 +549,7 @@ Errors: the rule codes of `POST /schedules`, plus 409 `OVERRIDES_EXIST`, `SCHEDU
   "microphone": false,
   "camera": false,
   "joinedAt": "2027-01-04T04:30:00.000Z",
+  "rejoinAt": null,
   "leftAt": "2027-01-04T05:00:00.000Z",
   "connectedSeconds": 1800,
   "reconnectAttempts": 0,
@@ -725,7 +732,7 @@ Query: `skip`, `limit`, `unreadOnly` (`true` or `false`). Newest first.
 | `LINK_NEEDED` | `ADD_LINK` | The call, ready for a new link |
 | `BRIDGE_ATTENTION` | `RECONNECT_BRIDGE` | Bridge connection |
 | `CALL_COMPLETED`, `CALL_FAILED`, `CALL_SKIPPED` | `VIEW_CALL` | The call |
-| `NAME_MENTIONED` | `JOIN_CALL` | The call. Show this one at once: somebody may be waiting. At most one every two minutes |
+| `NAME_MENTIONED` | `JOIN_CALL` | The call, which Shadow has just left. Show this one at once: somebody may be waiting. One for every mention |
 | `SUMMARY_READY` | `VIEW_SUMMARY` | The summary |
 | `SUMMARY_FAILED` | `RETRY_SUMMARY` | The summary |
 | `TIME_REVIEW` | `EDIT_CALL` | The call, to choose another time |
@@ -887,8 +894,8 @@ Events only say that something changed; the API has the details. Events are not 
 | `SCHEDULED` | Scheduled |
 | `JOINING` | Joining |
 | `WAITING_FOR_HOST` | Waiting for host |
-| `IN_PROGRESS` | In progress |
-| `RECONNECTING` | Reconnecting |
+| `IN_PROGRESS` | Joined |
+| `RECONNECTING` | Reconnecting, or “Left, name heard” when `reason` is `NAME_MENTIONED` |
 | `COMPLETED` | Completed |
 | `SKIPPED` | Skipped |
 | `FAILED` | Failed |

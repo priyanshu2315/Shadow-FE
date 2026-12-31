@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { toCallChanges } from "../src/pages/calls/callForm.js";
 import {
+  copiedSchedule,
   durationOf,
   emptySchedule,
+  rightNow,
   toChangePreviewBody,
   toChanges,
   toCreateBody,
@@ -11,6 +13,7 @@ import {
 } from "../src/pages/schedules/scheduleForm.js";
 import { problemsOf } from "../src/validation/common.js";
 import { createScheduleSchema, editScheduleSchema } from "../src/validation/scheduleSchema.js";
+import { rejoinProblem, toDuration, toSeconds } from "../src/utils/rejoin.js";
 
 const LINK = "https://bridge-beta.vayuz.com/room?roomId=abcdabcd";
 const user = { timezone: "Asia/Kolkata", notifyOnCompletion: true, notifyOnFailure: false };
@@ -27,6 +30,7 @@ const saved = {
   ...toFormValues({ ...series, untilDate: null, summaryEnabled: false }),
   meetingName: "Daily standup",
   untilDate: null,
+  rejoinAfterSeconds: 120,
 };
 const errorsOf = (schema, values) =>
   schema.validate(values, { abortEarly: false }).then(
@@ -50,6 +54,7 @@ describe("create a schedule", () => {
       summaryEnabled: false,
       notifyOnCompletion: true,
       notifyOnFailure: false,
+      rejoinAfterSeconds: 120,
     });
   });
 
@@ -107,6 +112,46 @@ describe("dates and times of the form", () => {
     expect(durationOf({ startTime: "", endTime: "" })).toBe(30);
     expect(durationOf({ startTime: "10:00", endTime: "10:45" })).toBe(45);
     expect(durationOf({ startTime: "09:45", endTime: "10:35" })).toBe("CUSTOM");
+  });
+});
+
+describe("right now", () => {
+  const at = (text) => rightNow(Date.parse(text), "Asia/Kolkata");
+
+  it("starts in two minutes and ends two minutes later, in the timezone of the form", () => {
+    const times = at("2027-01-04T10:00:59+05:30");
+    expect(times).toEqual({ startDate: "2027-01-04", startTime: "10:02", endTime: "10:04" });
+    expect(problemsOf(createScheduleSchema, { ...oneTime, ...times }, { today: "2027-01-04", clock: "10:00" })).toEqual([]);
+    expect(rightNow(Date.parse("2027-01-04T10:00:00+05:30"), "UTC").startTime).toBe("04:32");
+  });
+
+  it("handles midnight", () => {
+    expect(at("2027-01-04T23:58:30+05:30")).toEqual({ startDate: "2027-01-05", startTime: "00:00", endTime: "00:02" });
+    expect(at("2027-01-04T23:56:30+05:30")).toEqual({ startDate: "2027-01-04", startTime: "23:58", endTime: "" });
+  });
+});
+
+describe("time until Shadow joins again", () => {
+  it("counts minutes and seconds, and two empty boxes mean 2 minutes", () => {
+    expect(toSeconds({ minutes: "1", seconds: "35" })).toBe(95);
+    expect(toSeconds({ minutes: "", seconds: "30" })).toBe(30);
+    expect(toSeconds({ minutes: "", seconds: "" })).toBe(120);
+    expect(toDuration(95)).toEqual({ minutes: "1", seconds: "35" });
+    expect(copiedSchedule({ meetingName: "A", rejoinAfterSeconds: 60 })).toEqual({ meetingName: "A", rejoinAfter: { minutes: "1", seconds: "0" } });
+  });
+
+  it("refuses what the API refuses", async () => {
+    expect(rejoinProblem({ minutes: "120", seconds: "" })).toBeUndefined();
+    expect(rejoinProblem({ minutes: "120", seconds: "1" })).toMatch(/at most 120 minutes/);
+    expect(rejoinProblem({ minutes: "0", seconds: "9" })).toMatch(/at least 10 seconds/);
+    expect(rejoinProblem({ minutes: "1", seconds: "60" })).toMatch(/at most 59/);
+    expect(await errorsOf(createScheduleSchema, { ...oneTime, rejoinAfter: { minutes: "0", seconds: "0" } })).toEqual(["rejoinAfter"]);
+  });
+
+  it("is sent only when it changed", () => {
+    const values = { ...toFormValues(saved), rejoinAfter: { minutes: "", seconds: "45" } };
+    expect(toChanges(saved, values)).toEqual({ rejoinAfterSeconds: 45 });
+    expect(toChangePreviewBody(saved, { ...values, rejoinAfter: { minutes: "0", seconds: "5" } }, {})).toBeNull();
   });
 });
 

@@ -1,4 +1,5 @@
-import { array, boolean, number, object, string } from "yup";
+import { array, boolean, mixed, number, object, string } from "yup";
+import { rejoinProblem } from "../utils/rejoin.js";
 import { isLocalDate } from "../utils/time.js";
 import { clockField, dateField, endTimeField, meetingUrlField } from "./common.js";
 
@@ -31,6 +32,10 @@ const fields = {
   summaryEnabled: boolean().required(),
   notifyOnCompletion: boolean().required(),
   notifyOnFailure: boolean().required(),
+  rejoinAfter: mixed().test("rejoin", (value, { createError }) => {
+    const problem = rejoinProblem(value);
+    return problem ? createError({ message: `Join again after: ${problem}` }) : true;
+  }),
 };
 
 // A new schedule starts in the future. The form passes the current date and time of its timezone as
