@@ -5,6 +5,7 @@ export const LIVE_EVENTS = [
   "call.updated",
   "schedule.updated",
   "summary.updated",
+  "transcript.updated",
   "notification.created",
   "simulation.updated",
 ];

@@ -203,6 +203,7 @@ There is no refresh token. When the session expires, requests return 401.
       "microphone": { "available": false, "reason": "A cloud assistant cannot use your computer's microphone." },
       "camera": { "available": false, "reason": "A cloud assistant cannot use your computer's camera." },
       "summary": { "available": true, "reason": null },
+      "transcript": { "available": false, "reason": "Simulated calls have no sound." },
       "nameMentions": { "available": false, "reason": "Simulated calls have no sound." },
       "mobileAlerts": { "available": false, "reason": "No approved mobile notification channel is connected." }
     },
@@ -583,14 +584,17 @@ Examples: history of all schedules `?scope=past` · next dates of one schedule `
 
 ### GET /calls/:id
 
-**200** call object with two more fields:
+**200** call object with three more fields:
 
 ```json
 {
   "connections": [{ "connectedAt": "2027-01-04T04:30:00.000Z", "disconnectedAt": "2027-01-04T05:00:00.000Z" }],
+  "mentions": [{ "id": "…", "heardAt": "2027-01-04T04:41:07.000Z", "name": "Priyanshu", "heardAs": "PRIAN CHEW" }],
   "activity": [{ "action": "CALL_EDITED", "actor": "USER", "createdAt": "2027-01-01T02:31:00.000Z" }]
 }
 ```
+
+`mentions`: every time Shadow left because of a name, oldest first. `name` is the name from the settings, `heardAs` the spelling of it that matched the sound.
 
 More than one connection means there was a gap. `disconnectedAt` is `null` while connected. `action`: `CALL_EDITED`, `CALL_SKIPPED`, `CALL_LEFT`.
 
@@ -611,9 +615,10 @@ Changes this date only. Send at least one field.
 | Endpoint | Effect | Success | Errors |
 |---|---|---|---|
 | GET /calls/:id/link | The full link, for "Open Bridge" or copy. Load it only when needed and do not store it | 200 `{ "data": { "meetingUrl": "https://…" } }` | 404 `NO_LINK` |
+| GET /calls/:id/transcript | What was said while Shadow was in the call, about one sentence per part, oldest first. Empty when there is no text. Ask again every 10 seconds or so while the call is `IN_PROGRESS`; `transcript.updated` comes only when Shadow has left | 200 `{ "data": { "parts": [{ "id", "startedAt", "endedAt", "text" }] } }` | 404 `NOT_FOUND` |
 | POST /calls/:id/skip | Skips exactly this date. It cannot be undone | 200 call | 409 `CALL_NOT_EDITABLE` |
 | POST /calls/:id/leave | Ends the running session now | 200 call | 409 `CALL_NOT_ACTIVE` |
-| DELETE /calls/:id | Deletes one past call with its summary | 204 | 409 `CALL_NOT_PAST` |
+| DELETE /calls/:id | Deletes one past call with its summary and text | 204 | 409 `CALL_NOT_PAST` |
 
 ---
 
@@ -875,6 +880,7 @@ The server subscribes the connection to the signed-in user. There is nothing to 
 | `call.updated` | `{ callId, scheduleId, status }` | The call, lists, dashboard |
 | `schedule.updated` | `{ scheduleId, status }`, `status` can also be `DELETED` | The schedule and its calls |
 | `summary.updated` | `{ callId, status }` | The summary |
+| `transcript.updated` | `{ callId }` | The text of the call, complete until Shadow left |
 | `notification.created` | A notification object | – |
 | `simulation.updated` | `{ status, kind }`, `kind`: `ADVANCE`, `RESET_WITH_DEMO`, `RESET_EMPTY` | Everything |
 

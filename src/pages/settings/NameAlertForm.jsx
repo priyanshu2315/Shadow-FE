@@ -61,8 +61,8 @@ export function NameAlertForm({ user, unavailableReason }) {
             hint="Up to 5, separated by commas. Add a second spelling, written as your name sounds in English, if Shadow misses it. Empty: Shadow does not listen."
           />
           <p className="text-[13px] text-ink-2">
-            The sound is compared with these names on the Shadow server. Nothing is recorded or written down. Shadow can miss a name or react to
-            a similar word. Changes apply from the next call.
+            The sound is compared with these names on the Shadow server. The page of each call shows which name matched. Shadow can miss a name or
+            react to a similar word. Changes apply from the next call.
           </p>
           <FormField control={control} name="mentionEmail" as={SwitchField} label="Email me at once" hint={`Sent to ${user.email}.`} />
           <DesktopAlerts />

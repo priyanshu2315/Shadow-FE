@@ -17,6 +17,7 @@ import { clearCurrentCall } from "../../redux/slices/callSlice.js";
 import { DASH, formatCallTime, formatDate, formatDuration, formatInstant } from "../../utils/format.js";
 import { CallActions } from "./CallActions.jsx";
 import { CallStatusBadge } from "./CallStatusBadge.jsx";
+import { MentionsCard, TranscriptCard } from "./TranscriptCards.jsx";
 
 const ACTIVITY = { CALL_EDITED: "Call edited", CALL_SKIPPED: "Call skipped", CALL_LEFT: "Assistant left on request" };
 const BRIDGE_PROBLEMS = ["LOGIN_EXPIRED", "VERIFICATION_REQUIRED", "INVALID_CREDENTIALS", "BRIDGE_NOT_CONNECTED"];
@@ -126,31 +127,35 @@ function CallDetail({ id }) {
       <div className="space-y-5">
         <CallAlerts call={call} />
         <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
-          <Card title="Call">
-            <DetailList
-              items={[
-                { label: "Result", value: call.reasonLabel ?? CALL_STATUS[shownStatus(call)].label },
-                { label: "Assistant connected", value: formatDuration(call.connectedSeconds) },
-                { label: "Planned start", value: instant(call.startAt) },
-                { label: "Planned end", value: instant(call.endAt) },
-                { label: "Joined", value: instant(call.joinedAt) },
-                { label: "Left", value: instant(call.leftAt) },
-                call.rejoinAt && { label: "Joins again", value: instant(call.rejoinAt) },
-                { label: "Reconnect attempts", value: call.reconnectAttempts },
-                { label: "Meeting link", value: call.maskedLink ? <span className="mono">{call.maskedLink}</span> : DASH },
-                { label: "Microphone", value: call.microphone ? "On" : "Off" },
-                { label: "Camera", value: call.camera ? "On" : "Off" },
-                ownSettings.length > 0 && { label: "Different from the schedule", value: ownSettings.join(", ") },
-              ]}
-            />
-            <p className="mt-5 border-t border-border pt-4 text-[13px] text-ink-2">
-              These times describe the connection of the assistant. They do not show that you attended.{" "}
-              <Link to={ROUTES.SCHEDULE(call.scheduleId)} className="link">
-                View schedule
-              </Link>
-            </p>
-          </Card>
+          <div className="min-w-0 space-y-5">
+            <Card title="Call">
+              <DetailList
+                items={[
+                  { label: "Result", value: call.reasonLabel ?? CALL_STATUS[shownStatus(call)].label },
+                  { label: "Assistant connected", value: formatDuration(call.connectedSeconds) },
+                  { label: "Planned start", value: instant(call.startAt) },
+                  { label: "Planned end", value: instant(call.endAt) },
+                  { label: "Joined", value: instant(call.joinedAt) },
+                  { label: "Left", value: instant(call.leftAt) },
+                  call.rejoinAt && { label: "Joins again", value: instant(call.rejoinAt) },
+                  { label: "Reconnect attempts", value: call.reconnectAttempts },
+                  { label: "Meeting link", value: call.maskedLink ? <span className="mono">{call.maskedLink}</span> : DASH },
+                  { label: "Microphone", value: call.microphone ? "On" : "Off" },
+                  { label: "Camera", value: call.camera ? "On" : "Off" },
+                  ownSettings.length > 0 && { label: "Different from the schedule", value: ownSettings.join(", ") },
+                ]}
+              />
+              <p className="mt-5 border-t border-border pt-4 text-[13px] text-ink-2">
+                These times describe the connection of the assistant. They do not show that you attended.{" "}
+                <Link to={ROUTES.SCHEDULE(call.scheduleId)} className="link">
+                  View schedule
+                </Link>
+              </p>
+            </Card>
+            <TranscriptCard call={call} />
+          </div>
           <div className="space-y-5">
+            <MentionsCard call={call} />
             <SummaryCard call={call} />
             {call.connections.length > 0 && (
               <Card title="Connections" description={call.connections.length > 1 ? "The connection was interrupted." : undefined}>

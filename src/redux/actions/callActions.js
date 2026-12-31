@@ -3,6 +3,7 @@ import { createAppThunk, createFetchThunk } from "../createAppThunk.js";
 
 export const fetchCalls = createFetchThunk("calls/fetchList", ({ query }, options) => callService.getCalls(query, options));
 export const fetchCall = createFetchThunk("calls/fetchOne", ({ id }, options) => callService.getCall(id, options));
+export const fetchTranscript = createFetchThunk("calls/fetchTranscript", ({ id }, options) => callService.getTranscript(id, options));
 export const fetchActiveCalls = createFetchThunk("calls/fetchActive", ({ scheduleId }, options) =>
   callService.getCalls({ scheduleId, scope: "active", limit: 100 }, options),
 );
