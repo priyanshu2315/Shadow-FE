@@ -42,7 +42,7 @@ These choices let implementation proceed and can be adjusted after client review
 | Display timezone | Asia/Kolkata initially. Every schedule stores its own editable timezone. |
 | Meeting duration | Suggest 30 minutes. Require an explicit end time before saving. |
 | Microphone and camera | Both off. Display unavailable controls when a source is missing. |
-| Summary | Opt-in per schedule, available only for permitted meeting content. |
+| Summary | On by default in the form for a new schedule, can be switched off per schedule. Available only for permitted meeting content. |
 | Overlapping meetings | Prevent overlapping enabled calls on the same Bridge account. Adjacent calls are allowed. |
 | Scheduled end | Leave at the selected time or when the host ends the meeting, whichever comes first. |
 | Notifications | In-app by default. Offer opt-in mobile alerts through an approved channel. |

@@ -4,6 +4,7 @@ import {
   copiedSchedule,
   durationOf,
   emptySchedule,
+  onlyAvailable,
   rightNow,
   toChangePreviewBody,
   toChanges,
@@ -51,11 +52,17 @@ describe("create a schedule", () => {
       timezone: "Asia/Kolkata",
       microphone: false,
       camera: false,
-      summaryEnabled: false,
+      summaryEnabled: true,
       notifyOnCompletion: true,
       notifyOnFailure: false,
       rejoinAfterSeconds: 120,
     });
+  });
+
+  it("asks for a summary by default, but only when the server can write one", () => {
+    const media = { microphone: { available: false }, camera: { available: false } };
+    expect(onlyAvailable(emptySchedule(user), { ...media, summary: { available: true } }).summaryEnabled).toBe(true);
+    expect(onlyAvailable(emptySchedule(user), { ...media, summary: { available: false } }).summaryEnabled).toBe(false);
   });
 
   it("sends the last date only when one is chosen", () => {

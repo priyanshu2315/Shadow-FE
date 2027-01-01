@@ -37,7 +37,8 @@ export const emptySchedule = (user) => ({
   linkMode: "SAME_LINK",
   microphone: false,
   camera: false,
-  summaryEnabled: false,
+  // On unless the server cannot write summaries: see onlyAvailable.
+  summaryEnabled: true,
   notifyOnCompletion: user.notifyOnCompletion,
   notifyOnFailure: user.notifyOnFailure,
   rejoinAfter: toDuration(),
