@@ -1,5 +1,5 @@
 // How long Shadow stays away after it heard the name of the user. The same limits as in the API.
-export const DEFAULT_REJOIN_SECONDS = 120;
+export const DEFAULT_REJOIN_SECONDS = 60;
 const MIN = 10;
 const MAX = 7200;
 

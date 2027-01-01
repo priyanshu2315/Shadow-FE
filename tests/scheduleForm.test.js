@@ -31,7 +31,7 @@ const saved = {
   ...toFormValues({ ...series, untilDate: null, summaryEnabled: false }),
   meetingName: "Daily standup",
   untilDate: null,
-  rejoinAfterSeconds: 120,
+  rejoinAfterSeconds: 60,
 };
 const errorsOf = (schema, values) =>
   schema.validate(values, { abortEarly: false }).then(
@@ -55,7 +55,7 @@ describe("create a schedule", () => {
       summaryEnabled: true,
       notifyOnCompletion: true,
       notifyOnFailure: false,
-      rejoinAfterSeconds: 120,
+      rejoinAfterSeconds: 60,
     });
   });
 
@@ -139,10 +139,10 @@ describe("right now", () => {
 });
 
 describe("time until Shadow joins again", () => {
-  it("counts minutes and seconds, and two empty boxes mean 2 minutes", () => {
+  it("counts minutes and seconds, and two empty boxes mean 1 minute", () => {
     expect(toSeconds({ minutes: "1", seconds: "35" })).toBe(95);
     expect(toSeconds({ minutes: "", seconds: "30" })).toBe(30);
-    expect(toSeconds({ minutes: "", seconds: "" })).toBe(120);
+    expect(toSeconds({ minutes: "", seconds: "" })).toBe(60);
     expect(toDuration(95)).toEqual({ minutes: "1", seconds: "35" });
     expect(copiedSchedule({ meetingName: "A", rejoinAfterSeconds: 60 })).toEqual({ meetingName: "A", rejoinAfter: { minutes: "1", seconds: "0" } });
   });

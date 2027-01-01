@@ -319,7 +319,7 @@ A **schedule** is the plan. A **call** is one date of it. One weekday series is 
   "summaryEnabled": true,
   "notifyOnCompletion": true,
   "notifyOnFailure": true,
-  "rejoinAfterSeconds": 120,
+  "rejoinAfterSeconds": 60,
   "status": "SCHEDULED",
   "pauseReason": null,
   "nextCall": { },
@@ -413,7 +413,7 @@ Saves nothing. `meetingUrl` is optional here.
   "summaryEnabled": true,
   "notifyOnCompletion": true,
   "notifyOnFailure": true,
-  "rejoinAfterSeconds": 120
+  "rejoinAfterSeconds": 60
 }
 ```
 
@@ -429,7 +429,7 @@ Saves nothing. `meetingUrl` is optional here.
 | `linkMode` | `SAME_LINK` (default) or `NEW_LINK_EACH_CALL`. Ignored for one-time calls |
 | `microphone`, `camera`, `summaryEnabled` | Optional, default `false` |
 | `notifyOnCompletion`, `notifyOnFailure` | Optional, default from the user settings. In live mode each alert is also sent by email. Not after “Leave now” |
-| `rejoinAfterSeconds` | Optional, 10 to 7200, default 120. How long Shadow stays away after it heard the name of the user |
+| `rejoinAfterSeconds` | Optional, 10 to 7200, default 60. How long Shadow stays away after it heard the name of the user |
 
 **201** schedule object, or **200** with the existing schedule when the `requestId` was already used.
 
@@ -458,7 +458,7 @@ Values for a new, unsaved form. There is no date and no link on purpose: the use
     "summaryEnabled": false,
     "notifyOnCompletion": true,
     "notifyOnFailure": true,
-    "rejoinAfterSeconds": 120
+    "rejoinAfterSeconds": 60
   }
 }
 ```
