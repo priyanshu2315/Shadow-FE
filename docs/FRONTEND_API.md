@@ -2,6 +2,8 @@
 
 Base URL in development: `http://localhost:4000/api`
 
+Photo avatars: [gallery upload/capture integration and schedule selection](PHOTO_AVATAR.md#api). A standalone test UI is available at `/photo-studio/` on the API origin.
+
 Contents: [Basics](#1-basics) · [Flows](#2-flows) · [Auth](#3-auth) · [User](#4-user) · [Bridge](#5-bridge) · [Schedules](#6-schedules) · [Calls](#7-calls) · [Summaries](#8-summaries) · [Notifications](#9-notifications) · [Dashboard](#10-dashboard) · [Simulation](#11-simulation) · [Live updates](#12-live-updates) · [Values](#13-values) · [Error codes](#14-error-codes)
 
 ---

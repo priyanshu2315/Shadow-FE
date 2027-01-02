@@ -1,6 +1,7 @@
 import { createSlice, isAnyOf } from "@reduxjs/toolkit";
 import { checkConnection, disconnectBridge, saveConnection } from "../actions/bridgeActions.js";
 import { deleteCall, leaveCall, skipCall, updateCall } from "../actions/callActions.js";
+import { createGallery, deleteGallery } from "../actions/galleryActions.js";
 import {
   createSchedule,
   deleteSchedule,
@@ -30,6 +31,8 @@ const MUTATIONS = [
   createSummary,
   retrySummary,
   deleteSummary,
+  createGallery,
+  deleteGallery,
 ];
 
 // `version` grows whenever data on the server has changed. useFetch then reloads what is visible.

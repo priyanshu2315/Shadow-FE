@@ -52,6 +52,11 @@ const appPages = [
     lazy: page(() => import("../pages/summaries/SummaryDetailPage.jsx")),
   },
   {
+    path: "galleries",
+    handle: crumbs("Photo Galleries"),
+    lazy: page(() => import("../pages/galleries/GalleriesPage.jsx")),
+  },
+  {
     path: "notifications",
     handle: crumbs("Notifications"),
     lazy: page(() => import("../pages/notifications/NotificationsPage.jsx")),

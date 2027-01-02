@@ -37,6 +37,7 @@ export const emptySchedule = (user) => ({
   linkMode: "SAME_LINK",
   microphone: false,
   camera: false,
+  photoGalleryId: "",
   // On unless the server cannot write summaries: see onlyAvailable.
   summaryEnabled: true,
   notifyOnCompletion: user.notifyOnCompletion,
@@ -45,13 +46,18 @@ export const emptySchedule = (user) => ({
 });
 
 // The answer of GET /schedules/:id/duplicate as form values.
-export const copiedSchedule = ({ rejoinAfterSeconds, ...values }) => ({ ...values, rejoinAfter: toDuration(rejoinAfterSeconds) });
+export const copiedSchedule = ({ rejoinAfterSeconds, photoGalleryId, ...values }) => ({
+  ...values,
+  photoGalleryId: photoGalleryId ?? "",
+  rejoinAfter: toDuration(rejoinAfterSeconds),
+});
 
 // Switches off what the server cannot do. A copied schedule may still ask for it, and the field is locked.
-export const onlyAvailable = (values, { microphone, camera, summary }) => ({
+export const onlyAvailable = (values, { microphone, camera, photoAvatar, summary }) => ({
   ...values,
   microphone: values.microphone && microphone.available,
   camera: values.camera && camera.available,
+  photoGalleryId: photoAvatar?.available ? values.photoGalleryId : "",
   summaryEnabled: values.summaryEnabled && summary.available,
 });
 
@@ -70,6 +76,7 @@ export const toFormValues = (schedule) => ({
   linkMode: schedule.linkMode,
   microphone: schedule.microphone,
   camera: schedule.camera,
+  photoGalleryId: schedule.photoGalleryId ?? "",
   summaryEnabled: schedule.summaryEnabled,
   notifyOnCompletion: schedule.notifyOnCompletion,
   notifyOnFailure: schedule.notifyOnFailure,
@@ -113,6 +120,8 @@ export const toCreateBody = (values, requestId) => ({
   ...toRule(values),
   microphone: values.microphone,
   camera: values.camera,
+  // Left out when empty: servers without photo galleries refuse the field.
+  ...(values.photoGalleryId && { photoGalleryId: values.photoGalleryId }),
   summaryEnabled: values.summaryEnabled,
   notifyOnCompletion: values.notifyOnCompletion,
   notifyOnFailure: values.notifyOnFailure,
@@ -130,6 +139,7 @@ export function toChanges(schedule, values) {
   compare("meetingName", values.meetingName.trim());
   for (const key of SHARED) compare(key, values[key]);
   compare("rejoinAfterSeconds", toSeconds(values.rejoinAfter));
+  if (values.photoGalleryId !== (schedule.photoGalleryId ?? "")) changes.photoGalleryId = values.photoGalleryId || null;
 
   if (schedule.type === "ONE_TIME") {
     compare("startDate", values.startDate);

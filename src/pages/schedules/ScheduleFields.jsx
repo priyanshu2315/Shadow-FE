@@ -18,6 +18,7 @@ import { CUSTOM_DURATION, DURATIONS, LINK_MODES, SCHEDULE_TYPES, timezoneOptions
 import { ROUTES } from "../../constants/routes.js";
 import { rejoinProblem } from "../../utils/rejoin.js";
 import { addMinutes, isClockTime } from "../../utils/time.js";
+import { GallerySelectField } from "../galleries/GallerySelectField.jsx";
 import { durationOf, rightNow } from "./scheduleForm.js";
 
 // The sections of the schedule form. Create and edit use the same ones; `schedule` is set only
@@ -206,6 +207,8 @@ export function TimeSection({ form, schedule, today, capabilities }) {
 export function OptionsSection({ form, schedule, capabilities }) {
   const { control } = form;
   const media = (name) => ({ disabled: !capabilities[name].available, hint: capabilities[name].reason ?? "Off by default." });
+  // The server has no real camera. Where it can play photos, the choice of a gallery replaces the switch.
+  const playsPhotos = capabilities.photoAvatar?.available || Boolean(schedule?.photoGalleryId);
   return (
     <Card dense title="Media, summary and alerts">
       <div className="-my-2.5 divide-y divide-border">
@@ -213,9 +216,10 @@ export function OptionsSection({ form, schedule, capabilities }) {
         {!schedule && (
           <>
             <FormField control={control} name="microphone" as={SwitchField} label="Microphone" dense {...media("microphone")} />
-            <FormField control={control} name="camera" as={SwitchField} label="Camera" dense {...media("camera")} />
+            {!playsPhotos && <FormField control={control} name="camera" as={SwitchField} label="Camera" dense {...media("camera")} />}
           </>
         )}
+        {playsPhotos && <FormField control={control} name="photoGalleryId" as={GallerySelectField} />}
         <FormField
           control={control}
           name="summaryEnabled"

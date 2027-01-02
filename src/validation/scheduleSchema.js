@@ -29,6 +29,8 @@ const fields = {
   linkMode: string().required(),
   microphone: boolean().required(),
   camera: boolean().required(),
+  // Empty means no video.
+  photoGalleryId: string(),
   summaryEnabled: boolean().required(),
   notifyOnCompletion: boolean().required(),
   notifyOnFailure: boolean().required(),

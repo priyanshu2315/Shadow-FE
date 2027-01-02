@@ -170,6 +170,7 @@ describe("what the server can do", () => {
       meetingName: "Standup",
       microphone: false,
       camera: false,
+      photoGalleryId: "",
       summaryEnabled: false,
     });
     expect(onlyAvailable(values, { microphone: off, camera: off, summary: { available: true } }).summaryEnabled).toBe(true);

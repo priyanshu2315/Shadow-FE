@@ -144,7 +144,11 @@ describe("time until Shadow joins again", () => {
     expect(toSeconds({ minutes: "", seconds: "30" })).toBe(30);
     expect(toSeconds({ minutes: "", seconds: "" })).toBe(60);
     expect(toDuration(95)).toEqual({ minutes: "1", seconds: "35" });
-    expect(copiedSchedule({ meetingName: "A", rejoinAfterSeconds: 60 })).toEqual({ meetingName: "A", rejoinAfter: { minutes: "1", seconds: "0" } });
+    expect(copiedSchedule({ meetingName: "A", rejoinAfterSeconds: 60 })).toEqual({
+      meetingName: "A",
+      photoGalleryId: "",
+      rejoinAfter: { minutes: "1", seconds: "0" },
+    });
   });
 
   it("refuses what the API refuses", async () => {

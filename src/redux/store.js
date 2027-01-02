@@ -6,6 +6,7 @@ import authReducer from "./slices/authSlice.js";
 import bridgeReducer from "./slices/bridgeSlice.js";
 import callReducer from "./slices/callSlice.js";
 import dashboardReducer from "./slices/dashboardSlice.js";
+import galleryReducer from "./slices/gallerySlice.js";
 import liveReducer from "./slices/liveSlice.js";
 import notificationReducer from "./slices/notificationSlice.js";
 import scheduleReducer from "./slices/scheduleSlice.js";
@@ -28,6 +29,7 @@ const appReducer = combineReducers({
   bridge: bridgeReducer,
   calls: callReducer,
   dashboard: dashboardReducer,
+  galleries: galleryReducer,
   live: liveReducer,
   notifications: notificationReducer,
   schedules: scheduleReducer,

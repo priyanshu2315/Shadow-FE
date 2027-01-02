@@ -25,7 +25,7 @@ import { ImpactModal } from "./ImpactModal.jsx";
 
 const FACTS = [
   "Shadow connects to Bridge with your agent token and joins the calls that you schedule, at the times you choose.",
-  "The assistant takes part as a disclosed agent, with microphone and camera off. Its connection is no proof that you attended.",
+  "The assistant takes part as a disclosed agent, with microphone and camera off. If you choose a photo gallery, it shows your photos with the label “AGENT”. Its connection is no proof that you attended.",
   "It writes down what is said while it is in a call, on the Shadow server. Only you can read the text. The sound itself is not saved.",
   "It leaves when it hears your name, if you turn on name alerts in the settings.",
   "The token is stored encrypted and never shown again.",

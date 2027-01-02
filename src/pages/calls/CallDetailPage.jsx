@@ -17,6 +17,7 @@ import { fetchCall } from "../../redux/actions/callActions.js";
 import { createSummary } from "../../redux/actions/summaryActions.js";
 import { clearCurrentCall } from "../../redux/slices/callSlice.js";
 import { DASH, formatCallTime, formatDate, formatDuration, formatInstant } from "../../utils/format.js";
+import { CameraValue } from "../galleries/CameraValue.jsx";
 import { CallActions } from "./CallActions.jsx";
 import { CallStatusBadge } from "./CallStatusBadge.jsx";
 import { MentionsCard, TranscriptCard } from "./TranscriptCards.jsx";
@@ -167,7 +168,7 @@ function CallDetail({ id }) {
                   { label: "Reconnect attempts", value: call.reconnectAttempts },
                   { label: "Meeting link", value: call.maskedLink ? <span className="mono">{call.maskedLink}</span> : DASH },
                   { label: "Microphone", value: call.microphone ? "On" : "Off" },
-                  { label: "Camera", value: call.camera ? "On" : "Off" },
+                  { label: "Camera", value: <CameraValue of={call} /> },
                   ownSettings.length > 0 && { label: "Different from the schedule", value: ownSettings.join(", ") },
                 ]}
               />

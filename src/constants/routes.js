@@ -17,6 +17,7 @@ export const ROUTES = {
   CALL_EDIT: (id) => `/calls/${id}?action=edit`,
   SUMMARIES: "/summaries",
   SUMMARY: (callId) => `/summaries/${callId}`,
+  GALLERIES: "/galleries",
   NOTIFICATIONS: "/notifications",
   BRIDGE: "/bridge",
   SETTINGS: "/settings",

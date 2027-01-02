@@ -34,6 +34,7 @@ import { ActiveCallActions } from "../calls/ActiveCallActions.jsx";
 import { SCHEDULE_HISTORY_COLUMNS, UPCOMING_COLUMNS } from "../calls/callColumns.jsx";
 import { CallFilters } from "../calls/CallFilters.jsx";
 import { CALL_HISTORY_TABLE } from "../calls/callLists.js";
+import { CameraValue } from "../galleries/CameraValue.jsx";
 import { ScheduleActions } from "./ScheduleActions.jsx";
 import { ScheduleWarnings } from "./ScheduleWarnings.jsx";
 
@@ -67,7 +68,8 @@ function OverviewTab({ schedule }) {
             { label: "Timezone", value: schedule.timezone },
             { label: "Meeting link", value: schedule.maskedLink ? <span className="mono">{schedule.maskedLink}</span> : "Each date has its own link" },
             { label: "Bridge", value: connection ? <StatusBadge map={CONNECTION_STATUS} status={connection.status} /> : DASH },
-            { label: "Microphone and camera", value: `${onOff(schedule.microphone)} / ${onOff(schedule.camera)}` },
+            { label: "Microphone", value: onOff(schedule.microphone) },
+            { label: "Camera", value: <CameraValue of={schedule} /> },
             { label: "AI summary", value: onOff(schedule.summaryEnabled) },
           ]}
         />
@@ -162,7 +164,7 @@ function SettingsTab({ schedule }) {
           { label: "Time", value: `${formatTimeRange(schedule)}, ${schedule.timezone}` },
           isSeries && { label: "Link", value: LINK_MODES.find((mode) => mode.value === schedule.linkMode).label },
           { label: "Microphone", value: onOff(schedule.microphone) },
-          { label: "Camera", value: onOff(schedule.camera) },
+          { label: "Camera", value: <CameraValue of={schedule} /> },
           { label: "AI summary", value: onOff(schedule.summaryEnabled) },
           { label: "Joins again after your name is said", value: rejoinText(schedule.rejoinAfterSeconds) },
           { label: "Alert when completed", value: onOff(schedule.notifyOnCompletion) },

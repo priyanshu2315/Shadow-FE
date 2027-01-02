@@ -1,4 +1,4 @@
-import { CalendarClock, FileText, FlaskConical, History, LayoutDashboard, Plug, Settings } from "lucide-react";
+import { CalendarClock, FileText, FlaskConical, History, Images, LayoutDashboard, Plug, Settings } from "lucide-react";
 import { ROUTES } from "./routes.js";
 
 export const NAV_GROUPS = [
@@ -9,6 +9,7 @@ export const NAV_GROUPS = [
       { to: ROUTES.SCHEDULES, label: "My Schedulers", icon: CalendarClock },
       { to: ROUTES.CALLS, label: "Meeting History", icon: History },
       { to: ROUTES.SUMMARIES, label: "AI Summaries", icon: FileText },
+      { to: ROUTES.GALLERIES, label: "Photo Galleries", icon: Images },
     ],
   },
   {
