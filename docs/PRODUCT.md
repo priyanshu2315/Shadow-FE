@@ -211,7 +211,7 @@ Use the latest saved occurrence when dispatching. If an edit moves a call from 1
 
 Generate a summary only when the effective preference is enabled, the organization permits processing and an approved transcript or caption source exists. Prefer Bridge-provided text. Keep audio recording and raw transcript retention off by default. Never send meeting content to an unapproved service.
 
-Each summary shows the meeting name, date, time, timezone and link to the call. Include a brief overview, discussion points, decisions, action items, owners and due dates when stated, and relevant mentions. Keep summaries grounded in that call. Use “Unassigned” or “No deadline stated” when needed. Mark partial coverage clearly. Do not invent decisions, speakers or attendance.
+Each summary shows the meeting name, date, time, timezone and link to the call. Include an overview, every topic in detail, what each person said, decisions, action items, owners and due dates when stated, and relevant mentions. Keep summaries grounded in that call. Use “Unassigned” or “No deadline stated” when needed. Mark partial coverage clearly. Do not invent decisions, speakers or attendance.
 
 - **Off** means no summary processing was requested.
 - **Unavailable** explains missing access, insufficient content or an unadmitted call.

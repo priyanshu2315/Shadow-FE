@@ -616,7 +616,7 @@ Changes this date only. Send at least one field.
 | Endpoint | Effect | Success | Errors |
 |---|---|---|---|
 | GET /calls/:id/link | The full link, for "Open Bridge" or copy. Load it only when needed and do not store it | 200 `{ "data": { "meetingUrl": "https://…" } }` | 404 `NO_LINK` |
-| GET /calls/:id/transcript | What was said while Shadow was in the call, about one sentence per part, oldest first. Empty when there is no text. Ask again every 10 seconds or so while the call is `IN_PROGRESS`; `transcript.updated` comes only when Shadow has left | 200 `{ "data": { "parts": [{ "id", "startedAt", "endedAt", "text" }] } }` | 404 `NOT_FOUND` |
+| GET /calls/:id/transcript | What was said while Shadow was in the call, about one sentence per part, oldest first. Empty when there is no text. Ask again every 10 seconds or so while the call is `IN_PROGRESS`; `transcript.updated` comes only when Shadow has left. `speaker` is the name shown in Bridge, or `null` when it is not known. The text can be English or Hindi (Devanagari) | 200 `{ "data": { "parts": [{ "id", "startedAt", "endedAt", "speaker", "text" }] } }` | 404 `NOT_FOUND` |
 | POST /calls/:id/skip | Skips exactly this date. It cannot be undone | 200 call | 409 `CALL_NOT_EDITABLE` |
 | POST /calls/:id/leave | Ends the running session now | 200 call | 409 `CALL_NOT_ACTIVE` |
 | DELETE /calls/:id | Deletes one past call with its summary and text | 204 | 409 `CALL_NOT_PAST` |
@@ -682,6 +682,8 @@ Works in every state. `content` is `null` unless `status` is `READY`.
     },
     "content": {
       "overview": "Daily standup, 4 January 2027: Support requests from the week were discussed and grouped by cause.",
+      "topics": [],
+      "speakers": [],
       "discussionPoints": ["Most requests are about password resets", "One report is about a wrong invoice date"],
       "decisions": [],
       "actionItems": [{ "text": "Check the invoice date report", "owner": "Kabir", "dueDate": "Friday" }],
@@ -694,6 +696,7 @@ Works in every state. `content` is `null` unless `status` is `READY`.
 }
 ```
 
+- `topics`: `[{ "title", "details": ["…"] }]`, what was discussed in detail. `speakers`: `[{ "name", "points": ["…"] }]`, what each person said. Both are empty in older and in simulated summaries; show `discussionPoints` then. Otherwise `discussionPoints` only repeats the titles of the topics.
 - `owner` is `"Unassigned"` and `dueDate` is `"No deadline stated"` when unknown. `dueDate` is text, not a date.
 - `isPartial: true`: the assistant was not connected for the whole call. Say so clearly.
 - `isSimulated: true`: invented content. Label it.

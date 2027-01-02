@@ -36,7 +36,12 @@ export function MentionsCard({ call }) {
               <p className="text-ink-2">
                 <Match mention={mention} />
               </p>
-              {part && <p className="mt-1 border-l-2 border-border-2 pl-3 break-words">{part.text}</p>}
+              {part && (
+                <p className="mt-1 border-l-2 border-border-2 pl-3 break-words">
+                  {part.speaker && <strong className="font-semibold">{part.speaker}: </strong>}
+                  {part.text}
+                </p>
+              )}
             </li>
           );
         })}
@@ -64,7 +69,7 @@ export function TranscriptCard({ call }) {
   return (
     <Card
       title="Full text"
-      description="Written by a computer from the sound of the call, so names and words can be wrong. Nothing is written while Shadow is away."
+      description="Written by a computer from the sound of the call, so words can be wrong. The names are those shown in Bridge; people who share a microphone appear as one. Nothing is written while Shadow is away."
     >
       {error ? (
         <ErrorState error={error} onRetry={reload} />
@@ -76,12 +81,16 @@ export function TranscriptCard({ call }) {
         </p>
       ) : (
         <ol className="max-h-[32rem] space-y-3 overflow-y-auto">
-          {parts.map(({ id, startedAt, text }) => (
+          {parts.map(({ id, startedAt, speaker, text }, index) => (
             <li key={id} className="grid gap-x-4 sm:grid-cols-[5rem_1fr]">
               <time dateTime={startedAt} className="text-[13px] leading-6 text-ink-2">
                 {timeOf(startedAt)}
               </time>
               <div className="min-w-0">
+                {/* Texts of older calls have no names at all, so "Unknown speaker" appears only after a named person. */}
+                {(speaker ?? null) !== (parts[index - 1]?.speaker ?? null) && (
+                  <p className="font-semibold break-words">{speaker ?? "Unknown speaker"}</p>
+                )}
                 <p className="break-words">{text}</p>
                 {mentionsOf.get(id).map((mention) => (
                   <p key={mention.id} className="mt-1 rounded-[var(--radius)] bg-amber-bg px-3 py-1.5 text-[13px] text-ink-2">

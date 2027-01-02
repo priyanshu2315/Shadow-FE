@@ -36,7 +36,31 @@ function TextList({ title, items, empty }) {
   );
 }
 
+// A heading with sentences below it, for example a topic or a person.
+function SectionsCard({ title, description, sections }) {
+  if (sections.length === 0) return null;
+  return (
+    <Card title={title} description={description}>
+      <div className="space-y-5">
+        {sections.map(({ heading, lines }) => (
+          <section key={heading}>
+            <h3 className="font-semibold break-words">{heading}</h3>
+            <ul className="mt-1.5 max-w-prose list-disc space-y-1.5 pl-5">
+              {lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 function SummaryContent({ content }) {
+  // Older summaries have only a short list instead of topics and people.
+  const topics = content.topics ?? [];
+  const speakers = content.speakers ?? [];
   return (
     <div className="space-y-5">
       {content.isSimulated && (
@@ -52,10 +76,16 @@ function SummaryContent({ content }) {
       <Card title="Overview">
         <p className="max-w-prose">{content.overview}</p>
       </Card>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <SectionsCard title="What was discussed" sections={topics.map(({ title, details }) => ({ heading: title, lines: details }))} />
+      <SectionsCard
+        title="Who said what"
+        description="The names are those shown in Bridge."
+        sections={speakers.map(({ name, points }) => ({ heading: name, lines: points }))}
+      />
+      {topics.length === 0 && (
         <TextList title="Discussion points" items={content.discussionPoints} empty="No discussion points were recorded." />
-        <TextList title="Decisions" items={content.decisions} empty="No decisions were stated." />
-      </div>
+      )}
+      <TextList title="Decisions" items={content.decisions} empty="No decisions were stated." />
       <Card title="Action items">
         {content.actionItems.length === 0 ? (
           <p className="text-ink-2">No action items were stated.</p>
